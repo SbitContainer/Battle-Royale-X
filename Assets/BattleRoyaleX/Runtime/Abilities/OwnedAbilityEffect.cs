@@ -38,6 +38,8 @@ namespace BattleRoyaleX
             else
             {
                 visual.transform.localScale *= profile.visualScale;
+                if (TryGetComponent<ProjectileInteractionState>(out var state) && state.fragmented)
+                    visual.transform.localScale = new Vector3(.29f,.29f,.54f);
                 if (Ability.behavior == AbilityBehavior.ComboProjectileUltimate)
                 {
                     bool slow = GetComponent<ProjectileHitboxMover>().speed < Ability.projectileSpeed;

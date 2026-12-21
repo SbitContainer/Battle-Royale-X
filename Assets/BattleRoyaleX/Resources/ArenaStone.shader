@@ -16,16 +16,51 @@ Shader "BattleRoyaleX/ArenaStone"
             struct A { float4 positionOS:POSITION; };
             struct V { float4 positionCS:SV_POSITION; float3 world:TEXCOORD0; };
             V vert(A v) { V o; o.world=TransformObjectToWorld(v.positionOS.xyz); o.positionCS=TransformWorldToHClip(o.world); return o; }
+            float tileHash(float2 p)
+            {
+                float3 v=frac(p.xyx*float3(.1031,.1030,.0973));
+                v+=dot(v,v.yzx+33.33);
+                return frac((v.x+v.y)*v.z);
+            }
+            float fleck(float2 p)
+            {
+                float2 a=floor(p), t=frac(p);
+                t=t*t*(3-2*t);
+                return lerp(lerp(tileHash(a),tileHash(a+float2(1,0)),t.x),
+                            lerp(tileHash(a+float2(0,1)),tileHash(a+1),t.x),t.y);
+            }
+            float inlayBand(float v,float width,float aa) { return 1-smoothstep(width,width+aa,abs(v)); }
             half4 frag(V i):SV_Target
             {
-                float2 cell=i.world.xz/2.2; float2 uv=frac(cell);
-                float edge=min(min(uv.x,1-uv.x),min(uv.y,1-uv.y));
-                float aa=max(fwidth(cell.x),fwidth(cell.y));
-                float seam=smoothstep(0.008,0.008+aa,edge);
-                float noise=frac(sin(dot(floor(cell),float2(12.9898,78.233)))*43758.5453);
-                half3 baseColor=lerp(half3(0.06,0.08,0.11),half3(0.14,0.19,0.24),seam)*(0.9+noise*0.18);
-                float ring=1-smoothstep(0.04,0.04+aa,abs(length(i.world.xz)-9));
-                baseColor+=ring*half3(0.05,0.12,0.16);
+                float2 p=i.world.xz;
+                float2 q=abs(p);
+                float r=length(p), aa=max(.008,length(fwidth(p))*.55);
+                float m= fleck(p*.43)*.68+fleck(p*2.8)*.32;
+                // Staggered, chamfered slate flags. Worn paths stay lighter than the verges.
+                float2 tile=(p+.08*(m-.5))/float2(1.89,1.17);
+                tile.x+=tileHash(floor(tile.yy))*2;
+                float2 uv=frac(tile)-.5;
+                float2 d=(.5-abs(uv))*float2(1.89,1.17);
+                float joint=min(min(d.x,d.y),.707*(d.x+d.y-.115));
+                float face=smoothstep(.008,.012+aa,joint);
+                float bevel=face*(1-smoothstep(.035,.035+aa,joint));
+                float road=min(min(q.x,q.y),abs(q.x-q.y)*.65);
+                float moss=smoothstep(1.2,3.9,road+2*m-1)*smoothstep(6,11,r);
+                moss=max(moss,smoothstep(18,22,max(q.x,q.y)+2*m-1));
+                half3 slate=lerp(half3(.053,.089,.121),half3(.095,.141,.164),m);
+                slate*=.79+.32*tileHash(floor(tile));
+                slate*=.63+.37*face+bevel*(uv.x+uv.y)*.4;
+                half3 baseColor=lerp(slate,half3(.016,.044,.048)+m*m*half3(.064,.126,.05),moss*.93);
+                // Inlaid compass, cast in tarnished brass with a pale ceramic inner edge.
+                float b=max(q.x,q.y), a=min(q.x,q.y);
+                float2 diag=float2((b-a)*.7071,(b+a)*.7071);
+                float star=min(a+.154*b-.87,diag.x+.155*diag.y-.611);
+                float rim=max(inlayBand(r-5.05,.045,aa),inlayBand(r-5.34,.016,aa));
+                float sigil=max(inlayBand(star,.026,aa)*smoothstep(.92,1.42,r),inlayBand(r-1.16,.045,aa));
+                baseColor*=1-.18*inlayBand(r-5.2,.18,aa)-.12*(1-smoothstep(-.07,.07,star));
+                baseColor=lerp(baseColor,half3(.32,.212,.092),max(sigil,rim)*(.3+.43*m));
+                baseColor+=half3(.027,.087,.084)*max(inlayBand(r-4.91,.02,aa),inlayBand(r-.98,.018,aa));
+                baseColor*=1-.38*smoothstep(20.4,22.5,b);
                 Light light=GetMainLight(TransformWorldToShadowCoord(i.world));
                 half lighting=0.45+saturate(light.direction.y)*light.shadowAttenuation*0.8;
                 return half4(baseColor*lighting,1);

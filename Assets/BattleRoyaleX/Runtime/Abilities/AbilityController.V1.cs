@@ -132,6 +132,15 @@ namespace BattleRoyaleX
             return hitbox;
         }
 
+        internal void SpawnCrystalFragment(AbilityDefinition ability, Vector3 center, Vector3 direction,
+            System.Collections.Generic.HashSet<EntityId> victims)
+        {
+            var fragment = SpawnV1Projectile(ability, direction, .22f, .75f, center);
+            fragment.GetComponent<ProjectileInteractionState>().fragmented = true;
+            fragment.GetComponent<BoxCollider>().size = new Vector3(.36f,.55f,.45f);
+            fragment.FragmentVictims = victims;
+        }
+
         internal Hitbox SpawnCloneProjectile(AbilityDefinition ability, Vector3 origin, Vector3 direction)
         {
             return SpawnV1Projectile(ability, direction, 1f, 1f, origin + Vector3.up * 0.8f);

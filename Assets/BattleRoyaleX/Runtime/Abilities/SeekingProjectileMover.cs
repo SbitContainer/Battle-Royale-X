@@ -31,10 +31,19 @@ namespace BattleRoyaleX
             target = FindTarget();
         }
 
+        internal void FollowReflection(Vector3 direction)
+        {
+            initialDirection = direction;
+            turnRate = 0;
+            target = null;
+        }
+
         void Update()
         {
-            if (Time.time >= expiresAt) { Destroy(gameObject); return; }
-            if (target == null || target.Health == null || target.Health.IsDead || target.Abilities.IsExecutionHidden) target = FindTarget();
+            if (!owner || Time.time >= expiresAt) { Destroy(gameObject); return; }
+            if (turnRate > 0 && (target == null || target.Health == null || target.Health.IsDead ||
+                target.Abilities.IsExecutionHidden || ArcaneDemoObject.Conceals(owner.transform.position, target.transform.position)))
+                target = FindTarget();
             Vector3 forward = transform.forward;
             if (target != null)
             {
@@ -61,6 +70,7 @@ namespace BattleRoyaleX
             {
                 if (candidate == null || candidate == owner || candidate.Health == null || candidate.Health.IsDead ||
                     owner == null || candidate.TeamId == owner.TeamId || candidate.TeamId == TeamId.Neutral || candidate.Abilities.IsExecutionHidden) continue;
+                if (ArcaneDemoObject.Conceals(owner.transform.position, candidate.transform.position)) continue;
                 float distance = (candidate.transform.position - transform.position).sqrMagnitude;
                 Vector3 direction = candidate.transform.position - transform.position; direction.y = 0f;
                 if (distance >= bestDistance || distance > maxTargetRange * maxTargetRange) continue;

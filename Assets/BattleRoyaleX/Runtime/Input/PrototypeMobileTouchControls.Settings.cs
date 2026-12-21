@@ -75,6 +75,26 @@ namespace BattleRoyaleX
         void BuildLabTestControls()
         {
             combatLab = FindAnyObjectByType<PrototypeCombatLabController>();
+            if (combatLab)
+            {
+                var heading = AddLabel(settingsPanel, "MAPA  /  NOVA ENTRADA", 23);
+                var title = heading.rectTransform;
+                title.anchorMin = title.anchorMax = title.pivot = Vector2.one * .5f;
+                title.sizeDelta = new Vector2(350,50);
+                title.anchoredPosition = new Vector2(-488,191);
+                string[] sectors = {"NO","N","NE","O","Centro","L","SO","S","SE"};
+                for (int i = 0; i < sectors.Length; i++)
+                {
+                    int cell = i;
+                    var button = MenuButton(settingsPanel, sectors[i],
+                        new Vector2(-488 + (i%3-1)*116, 103-(i/3)*112), new Vector2(106,99), () =>
+                        {
+                            var arena = combatLab.GetComponent<ArcaneArena>();
+                            if (arena && arena.Enter(cell, player)) CloseSettings();
+                        });
+                    button.GetComponent<Image>().color = new Color(.055f,.29f,.30f,1);
+                }
+            }
             CreateLabVariationButton(AbilitySlot.Defense, 1, new Vector2(100f, 100f), "SKILL 1");
             CreateLabVariationButton(AbilitySlot.Movement, 2, new Vector2(260f, 100f), "SKILL 2");
             CreateLabVariationButton(AbilitySlot.Ultimate, 3, new Vector2(420f, 100f), "ULT");

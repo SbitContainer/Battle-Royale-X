@@ -141,6 +141,7 @@ namespace BattleRoyaleX.EditorTools
                 AbilityBehavior.ProjectileAttack, 8.5f, 20f, 28f, 6f, true, false);
             mageS1B.width = mageS1B.height = 1.5f; mageS1B.heavy = true; mageS1B.tags |= AbilityTags.Heavy;
             mageS1B.width = mageS1B.height = 2.1f; mageS1B.range = 9f;
+            mageS1B.fragmentTrigger = true;
             AbilityDefinition mageS1C = V1Field("Mage_S1_C", "Campo de Lentidão", AbilitySlot.Skill1,
                 AbilityBehavior.SlowField, 10f, 18f, 3f, 3.8f, 4f);
             mageS1C.slowPercent = 0.28f; mageS1C.range = 4f;

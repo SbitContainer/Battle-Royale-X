@@ -48,7 +48,7 @@ MonoBehaviour:
   destroyWhenIntercepted: 0
   seeking: 0
   amplifiable: 1
-  fragmentTrigger: 0
+  fragmentTrigger: 1
   heavy: 1
   attackInteractionCooldown: 30
   projectileSpeed: 6

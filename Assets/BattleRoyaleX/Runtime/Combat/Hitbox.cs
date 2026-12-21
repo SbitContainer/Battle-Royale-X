@@ -11,6 +11,7 @@ namespace BattleRoyaleX
         public bool Cancelled { get; private set; }
 
         readonly HashSet<EntityId> resolvedIds = new HashSet<EntityId>();
+        internal HashSet<EntityId> FragmentVictims { get; set; }
         public void UpdatePacket(DamagePacket packet) => Packet = packet;
 
         public void Configure(CharacterRuntime owner, DamagePacket packet, Vector3 size, float lifetime)
@@ -51,6 +52,7 @@ namespace BattleRoyaleX
             if (hurtbox == null || hurtbox.Owner == null || hurtbox.Owner == Owner) return;
             if (hurtbox.Owner.TeamId == Owner.TeamId || hurtbox.Owner.Health.IsDead) return;
             if (!MarkResolved(hurtbox.Owner.GetEntityId())) return;
+            if (FragmentVictims != null && !FragmentVictims.Add(hurtbox.Owner.GetEntityId())) return;
             CombatResolver.ResolveAttack(this, hurtbox);
         }
 

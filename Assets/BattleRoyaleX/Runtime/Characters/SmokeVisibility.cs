@@ -26,7 +26,8 @@ namespace BattleRoyaleX
             if (actor == null) return;
             if (definition != actor.Definition) { Restore(); definition = actor.Definition; }
             bool concealed = !actor.Health.IsDead &&
-                (SmokeField.Contains(transform.position) || actor.Abilities.IsExecutionHidden);
+                (SmokeField.Contains(transform.position) || actor.Abilities.IsExecutionHidden ||
+                 (LocalPlayer && ArcaneDemoObject.Conceals(LocalPlayer.transform.position, transform.position)));
             int next = !concealed || LocalPlayer == null ? 0 : actor == LocalPlayer ? 1 : 2;
             if (next == mode) return;
             Restore(); mode = next;

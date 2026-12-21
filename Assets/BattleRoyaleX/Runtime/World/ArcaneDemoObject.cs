@@ -27,7 +27,26 @@ namespace BattleRoyaleX
         public ArcaneDemoKind kind;
         readonly Dictionary<CharacterRuntime, float> runeReadyAt = new Dictionary<CharacterRuntime, float>();
         Renderer cachedRenderer;
+        ArcaneTerrainPresentation art;
         bool bushHidden;
+        static readonly List<ArcaneDemoObject> bushes = new List<ArcaneDemoObject>();
+
+        void OnEnable() => bushes.Add(this);
+        void OnDisable() => bushes.Remove(this);
+
+        bool Covers(Vector3 point)
+        {
+            Vector3 local = transform.InverseTransformPoint(point);
+            return Mathf.Abs(local.x) <= .5f && Mathf.Abs(local.z) <= .5f;
+        }
+
+        public static bool Conceals(Vector3 observer, Vector3 target)
+        {
+            foreach (var bush in bushes)
+                if (bush.kind == ArcaneDemoKind.ReactiveBush && !bush.bushHidden &&
+                    bush.Covers(target) && !bush.Covers(observer)) return true;
+            return false;
+        }
 
         public static ArcaneDemoObject Create(string objectName, ArcaneDemoKind demoKind, Vector3 position, Vector3 scale)
         {
@@ -62,6 +81,9 @@ namespace BattleRoyaleX
 
         void Awake() => cachedRenderer = GetComponent<Renderer>();
 
+        // Create() assigns kind after Awake. Start works for both serialized and runtime terrain.
+        void Start() => art = ArcaneTerrainPresentation.Attach(this, cachedRenderer);
+
         void OnTriggerEnter(Collider other)
         {
             CharacterRuntime character = other.GetComponentInParent<CharacterRuntime>();
@@ -72,12 +94,13 @@ namespace BattleRoyaleX
                 {
                     runeReadyAt[character] = Time.time + 6f;
                     character.ApplyMovementSpeedBonus(1.15f, 2.5f);
+                    art?.React(character.transform.position);
                 }
                 return;
             }
 
             Hitbox hitbox = other.GetComponent<Hitbox>();
-            if (hitbox == null || hitbox.Packet.ability == null) return;
+            if (hitbox == null || hitbox.Cancelled || hitbox.Owner == null || hitbox.Packet.ability == null) return;
             bool projectile = other.GetComponent<ProjectileHitboxMover>() != null ||
                 other.GetComponent<SeekingProjectileMover>() != null;
             ProjectileInteractionState state = other.GetComponent<ProjectileInteractionState>() ??
@@ -87,13 +110,23 @@ namespace BattleRoyaleX
             {
                 hitbox.Cancel();
                 Destroy(other.gameObject);
+                art?.React(other.transform.position);
             }
             else if (kind == ArcaneDemoKind.PrismaticWall && projectile && hitbox.Packet.reflectable && !state.reflected)
             {
                 state.reflected = true;
                 ProjectileHitboxMover mover = other.GetComponent<ProjectileHitboxMover>();
-                if (mover != null) mover.direction = Vector3.Reflect(mover.direction, transform.forward).normalized;
-                other.transform.forward = Vector3.Reflect(other.transform.forward, transform.forward).normalized;
+                var normal = transform.localScale.x < transform.localScale.z ? transform.right : transform.forward;
+                var incoming = mover && mover.enabled ? mover.direction : other.transform.forward;
+                Vector3 bounced = Vector3.Reflect(incoming, normal).normalized;
+                if (mover) mover.direction = bounced;
+                other.transform.forward = bounced;
+                var seeking = other.GetComponent<SeekingProjectileMover>();
+                if (seeking) seeking.FollowReflection(bounced);
+                var packet = hitbox.Packet;
+                packet.direction = bounced;
+                hitbox.UpdatePacket(packet);
+                art?.React(other.transform.position);
             }
             else if (kind == ArcaneDemoKind.AmplificationBarrier && projectile &&
                 (hitbox.Packet.ability.amplifiable || (hitbox.Packet.ability.tags & AbilityTags.Amplifiable) != 0) && !state.amplified)
@@ -102,18 +135,21 @@ namespace BattleRoyaleX
                 DamagePacket packet = hitbox.Packet;
                 packet.damage *= 1.12f;
                 hitbox.UpdatePacket(packet);
+                art?.React(other.transform.position, other.transform);
             }
             else if (kind == ArcaneDemoKind.FragmentCrystal && !state.fragmented &&
                 (hitbox.Packet.ability.fragmentTrigger || (hitbox.Packet.ability.tags & AbilityTags.FragmentTrigger) != 0))
             {
                 state.fragmented = true;
+                var victims = new HashSet<EntityId>();
                 for (int i = 0; i < 8; i++)
                 {
                     Vector3 direction = Quaternion.Euler(0f, i * 45f, 0f) * Vector3.forward;
-                    hitbox.Owner.Abilities.SpawnConvergenceProjectile(hitbox.Packet.ability, direction, 0.22f, 0.75f);
+                    hitbox.Owner.Abilities.SpawnCrystalFragment(hitbox.Packet.ability, transform.position, direction, victims);
                 }
                 hitbox.Cancel();
                 Destroy(other.gameObject);
+                art?.React(transform.position);
             }
             else if (kind == ArcaneDemoKind.ReactiveBush && !bushHidden &&
                 (hitbox.Packet.ability.heavy || (hitbox.Packet.ability.tags & (AbilityTags.Heavy | AbilityTags.Area)) != 0))
@@ -126,9 +162,12 @@ namespace BattleRoyaleX
         {
             bushHidden = true;
             if (cachedRenderer != null) cachedRenderer.enabled = false;
-            yield return new WaitForSeconds(18f);
+            const float regrowTime = 18f;
+            art?.ScatterLeaves(regrowTime);
+            yield return new WaitForSeconds(regrowTime);
             if (cachedRenderer != null) cachedRenderer.enabled = true;
             bushHidden = false;
+            art?.React(transform.position);
         }
     }
 }

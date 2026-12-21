@@ -18,6 +18,7 @@ namespace BattleRoyaleX
         void OnCombatEvent(CombatEventData data)
         {
             if (PresentAssassin(data)) return;
+            RangedSkillRibbons.Present(data);
             CharacterRuntime defender=data.kind==CombatEventKind.Block?data.target:
                 data.kind==CombatEventKind.Reflect||data.kind==CombatEventKind.Parry?data.source:null;
             if(defender!=null&&defender.Definition!=null&&defender.Definition.characterClass==CharacterClass.Warrior)

@@ -30,7 +30,7 @@ Códigos I abaixo são capacidades/configuração; a interação concreta ainda 
 | Assassin_Ult_Base | Cinco Cortes | ChargedDashSequence | 12 | True | True | False | False | 0 | — | I01, I02 |
 | Mage_Basic | Orbe Arcano | ProjectileAttack | 9 | True | True | True | True | 0 | — | I01, I02, I04, I13, I05, I07, I14, I15, I16 |
 | Mage_S1_A | Faíscas Caçadoras | SeekingProjectile | 4 | True | True | True | True | 0 | — | I01, I02, I04, I13, I05, I07, I14, I15, I16 |
-| Mage_S1_B | Orbe Pesado | ProjectileAttack | 28 | True | True | True | True | 0 | — | I01, I02, I04, I13, I05, I07, I09, I14, I15, I16, I18 |
+| Mage_S1_B | Orbe Pesado | ProjectileAttack | 28 | True | True | True | True | 0 | — | I01, I02, I04, I13, I05, I07, I09, I14, I15, I16, I17, I18 |
 | Mage_S1_C | Campo de Lentidão | SlowField | 3 | True | True | False | False | 0 | — | I01, I02, I18 |
 | Mage_S2_A | Blink | Blink | 6 | True | True | False | False | 0 | — | I01, I02, I07 |
 | Mage_S2_B | Ecos Arcanos | CloneTeleport | 3 | True | True | False | False | 0 | — | I01, I02, I07 |

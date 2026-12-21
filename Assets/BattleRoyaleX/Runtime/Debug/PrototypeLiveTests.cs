@@ -403,6 +403,7 @@ namespace BattleRoyaleX
             AnimatorStateInfo defeatedNext = defeated.GetNextAnimatorStateInfo(0);
             Check(defeated.GetBool("Dead") && (defeatedCurrent.IsName("Death") || defeatedNext.IsName("Death")),
                 "Morte visual permanece ativa no mobile até o reinício da rodada");
+            yield return TestArena015();
             Check(runtimeErrors==0,"Nenhum erro ou exceção durante a execução");
             CompleteTestRun("BRX LIVE FINAL");
         }

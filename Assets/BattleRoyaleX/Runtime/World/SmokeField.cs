@@ -68,6 +68,7 @@ namespace BattleRoyaleX
 
         public static bool BlocksSight(Vector3 from, Vector3 to)
         {
+            if (ArcaneDemoObject.Conceals(from, to)) return true;
             Vector2 start = new Vector2(from.x, from.z);
             Vector2 end = new Vector2(to.x, to.z);
             Vector2 segment = end - start;

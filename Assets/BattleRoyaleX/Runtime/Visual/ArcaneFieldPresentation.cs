@@ -16,6 +16,14 @@ namespace BattleRoyaleX
             innerRing = transform.Find("Radius_1");
         }
 
+        void Start()
+        {
+            // Radius, center and lifetime come from the instantiated field.
+            OwnedAbilityEffect field = GetComponentInParent<OwnedAbilityEffect>();
+            if (field != null && field.Ability != null)
+                RangedSkillRibbons.AttachField(transform, field);
+        }
+
         void LateUpdate()
         {
             if (innerRing != null) innerRing.localRotation = Quaternion.Euler(0f, Time.time * 16f, 0f);

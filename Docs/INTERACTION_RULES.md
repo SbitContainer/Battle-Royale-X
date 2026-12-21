@@ -22,8 +22,8 @@ Inventário do runtime em 03/10/2026. A numeração I identifica a interação; 
 | I14 | Parede de fase | Projétil reconhecido entra em PhaseWall | Cancela e destrói projétil, independentemente de `nullifiable`. |
 | I15 | Parede prismática | Projétil `reflectable` e ainda não refletido | Reflete direção geometricamente uma vez; não devolve dano imediato nem troca dono/equipe. |
 | I16 | Barreira amplificadora | Projétil `amplifiable` ou tag Amplifiable; ainda não amplificado | Dano × 1,12 uma vez. |
-| I17 | Cristal fragmentador | Ataque `fragmentTrigger` ou tag FragmentTrigger; ainda não fragmentado | Cria 8 fragmentos com 22% do dano e 75% da velocidade; cancela/destrói original. |
-| I18 | Arbusto reativo | Ataque Heavy ou Area reconhecido pelo objeto | Oculta arbusto por 18 s. |
+| I17 | Cristal fragmentador | Ataque `fragmentTrigger` ou tag FragmentTrigger ainda não fragmentado, inicialmente Orbe Pesado | O cristal emite 8 fragmentos com 22% do dano e 75% da velocidade. Cancela o original e limita a um contato por alvo por explosão, sem cadeia. |
+| I18 | Arbusto reativo | Ataque Heavy ou Area reconhecido pelo objeto | Remove a cobertura por 18 s. Intacta, a moita oculta o alvo de quem está fora, sem imunidade nem supressão de ataques. |
 | I19 | Repulsão / lentidão | Golpe Repulsion acerta ou é bloqueado | Empurra e aplica lentidão configurada; não cria stun prolongado. |
 
 `Seeking` é regra de mira, não de bloqueio; `Heavy` não significa imbloqueável. Flags de compatibilidade e tags não são um ranking de força. Uma habilidade pode participar de várias interações. A lista de todos os IDs e flags efetivos fica em [ABILITY_INTERACTIONS.md](ABILITY_INTERACTIONS.md), exportada pelo Editor.

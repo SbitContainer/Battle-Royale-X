@@ -1,5 +1,11 @@
 # Continuação do Battle Royale X
 
+## Arena e gestos — BRX-VISUAL-015 (20/12/2026)
+
+[Registro, planta e projeção das estruturas](engenharia/tarefas/BRX-VISUAL-015.md). A cena existente monta quatro módulos ao iniciar. Em MENU / SKILLS, a grade MAPA / NOVA ENTRADA alterna a composição e reposiciona os dois jogadores. F6 no Editor. Novas apresentações para as quatro classes, campos do Mago e Arqueiro e seis elementos de terreno. Orbe Pesado ativa I17.
+
+C# compilado via Roslyn da Unity com as referências locais. Validações estáticas passaram. **AGUARDANDO_VALIDACAO** no Editor. A Unity saiu com código 198 antes de entrar em Play Mode e o Hub aguarda aceite dos termos. Após ativar a licença, rodar Run Live Test Matrix e conferir as imagens em `Logs/Arena015`. Sem novo APK. A entrega 19 abaixo é anterior a estas mudanças.
+
 ## APK19 publicado — BRX-RELEASE-014 (31/10/2026)
 
 **0.9.19-lab/código19 publicado e verificado:** [APK](https://github.com/SbitContainer/Battle-Royale-X/releases/download/android-lab-19/BattleRoyaleX-19.apk), [release](https://github.com/SbitContainer/Battle-Royale-X/releases/tag/android-lab-19). Inclui correção dos clones BUG011 aprovada no Editor (foco10/0, matriz350/0, visuais48/0). Mesmo pacote/certificado,57.399.205bytes, SHA2564f9eed80ee3bb39209601ebde27e7fb8b1d3da5f5460ea64e63dd8be4539e4e2. Fonte limpa/tag d26581d,1158inputs conferidos no Git; publisher validou downloads públicos do APK/catálogo/inventário. Tentativa18 falhou em temporário Gradle, preservada e nunca publicada;19 concluiu sem erros. Registros em [BRX-RELEASE-014](engenharia/tarefas/BRX-RELEASE-014.md) e [recibo](engenharia/releases/android-lab-19.json). Nenhuma instalação; Android clones/toque/GPU/FPS e atualização A→B **AGUARDANDO_VALIDACAO** pelo usuário. Abrir o jogo e aceitar atualização ou instalar pelo link sobre a versão existente, sem desinstalar. Unity encerrada normalmente para o build; OneDrive continua fechado. Históricos abaixo anteriores a esta entrega.
