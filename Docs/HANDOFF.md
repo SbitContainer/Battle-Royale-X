@@ -1,8 +1,12 @@
 # Continuação do Battle Royale X
 
+## APK 20 publicado — BRX-RELEASE-017 (22/12/2026)
+
+**0.9.20-lab, código 20** é a [atualização pública](https://github.com/SbitContainer/Battle-Royale-X/releases/tag/android-lab-20). O APK, o catálogo e o inventário foram baixados sem autenticação e conferidos. O endereço consultado pelo jogo já retorna a versão 20. [Registro e limites](engenharia/tarefas/BRX-RELEASE-017.md) e [recibo](engenharia/releases/android-lab-20.json). Instalação 19 → 20, toque e desempenho no celular **AGUARDANDO_VALIDACAO**.
+
 ## Projeto local e APK 20 — BRX-LOCAL-016 (22/12/2026)
 
-Usar **`C:/dev/Battle-Royale-X`** para Git, Unity e novos builds. Entrada Battle-Royale-X no Hub com Android. A pasta anterior no OneDrive foi preservada como cópia. [Migração e verificações](engenharia/tarefas/BRX-LOCAL-016.md). Matriz local 405/405, estrutura visual 48/48. APK `Builds/Releases/20/BattleRoyaleX-20.apk` gerado da fonte limpa `3da4a6e`, mesmo pacote e certificado do 19. Log aprovado em `Logs/local016-matrix.log`. **VERIFIED_NOT_PUBLISHED**. A entrega pública permanece a 19. Publicação e instalação dependem de pedido específico. Validação Android pendente.
+Usar **`C:/dev/Battle-Royale-X`** para Git, Unity e novos builds. Entrada Battle-Royale-X no Hub com Android. A pasta anterior no OneDrive foi preservada como cópia. [Migração e verificações](engenharia/tarefas/BRX-LOCAL-016.md). Matriz local 405/405, estrutura visual 48/48. APK `Builds/Releases/20/BattleRoyaleX-20.apk` gerado da fonte limpa `3da4a6e`, mesmo pacote e certificado do 19. Log aprovado em `Logs/local016-matrix.log`.
 
 ## Arena e gestos — BRX-VISUAL-015 (21/12/2026)
 

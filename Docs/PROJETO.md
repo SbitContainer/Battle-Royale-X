@@ -6,7 +6,7 @@ Inventário local de 03/10/2026. Este documento aplica o kit de engenharia ao la
 - O clone local usa `main` de `https://github.com/SbitContainer/Battle-Royale-X.git`. A fonte do APK 20 local corresponde a `3da4a6e`, confirmada em origin. Os registros e binários de build ficam em Builds/Releases fora do Git.
 - Engine: `ProjectSettings/ProjectVersion.txt` fixa Unity 6000.6.1f1; `Packages/manifest.json` declara URP 17.6.0, Input System 1.20.0 e Test Framework 1.8.0. Não atualizar versões nesta adoção.
 - Produto: laboratório local 2.5D, Guerreiro, Assassino, Mago e Arqueiro, bot, variantes A/B/C, inventário/loot e apresentação URP. Android é a plataforma física de teste; Editor é outra camada.
-- Android: pacote `com.sbitcontainer.battleroyalex.prototype`. Última entrega documentada: 0.9.19-lab, versionCode 19, publicada em 31/10/2026 local, registro `engenharia/releases/android-lab-19.json`. Inclui correção de clones BUG011, fonte d26581d. Instalação/validação atual no aparelho não confirmadas nesta entrega.
+- Android usa o pacote `com.sbitcontainer.battleroyalex.prototype`. A [versão 0.9.20-lab](engenharia/releases/android-lab-20.json), código 20, foi publicada em 22/12/2026 com a arena e os efeitos de BRX-VISUAL-015. Validação física pendente.
 
 ## Fontes de verdade
 
