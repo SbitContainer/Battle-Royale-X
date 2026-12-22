@@ -13,6 +13,10 @@ Shader "BattleRoyaleX/ArenaStone"
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            CBUFFER_START(UnityPerMaterial)
+            float4 _RoyaleZone;
+            float _District;
+            CBUFFER_END
             struct A { float4 positionOS:POSITION; };
             struct V { float4 positionCS:SV_POSITION; float3 world:TEXCOORD0; };
             V vert(A v) { V o; o.world=TransformObjectToWorld(v.positionOS.xyz); o.positionCS=TransformWorldToHClip(o.world); return o; }
@@ -33,6 +37,8 @@ Shader "BattleRoyaleX/ArenaStone"
             half4 frag(V i):SV_Target
             {
                 float2 p=i.world.xz;
+                bool royale=_RoyaleZone.z>0;
+                if(royale) p-=30*floor((p+15)/30);
                 float2 q=abs(p);
                 float r=length(p), aa=max(.008,length(fwidth(p))*.55);
                 float m= fleck(p*.43)*.68+fleck(p*2.8)*.32;
@@ -60,7 +66,22 @@ Shader "BattleRoyaleX/ArenaStone"
                 baseColor*=1-.18*inlayBand(r-5.2,.18,aa)-.12*(1-smoothstep(-.07,.07,star));
                 baseColor=lerp(baseColor,half3(.32,.212,.092),max(sigil,rim)*(.3+.43*m));
                 baseColor+=half3(.027,.087,.084)*max(inlayBand(r-4.91,.02,aa),inlayBand(r-.98,.018,aa));
-                baseColor*=1-.38*smoothstep(20.4,22.5,b);
+                if(royale)
+                {
+                    half3 palette = _District < .5 ? half3(.52,1.15,.82) :
+                        _District < 1.5 ? half3(.91,.78,1.38) : half3(1.52,.84,.55);
+                    baseColor*=lerp(half3(1,1,1),palette,smoothstep(1,5,road+m));
+                    float2 world=abs(i.world.xz);
+                    float lane=min(min(world.x,world.y),abs(world.x-world.y)*.707);
+                    float band=inlayBand(lane-2.1,.045,aa)*smoothstep(7,10,length(world));
+                    baseColor+=half3(.14,.22,.19)*band*(.65+.35*cos(length(world)*1.32+_Time.y*3));
+                    float dist=length(i.world.xz-_RoyaleZone.xy)-_RoyaleZone.z;
+                    float ring=inlayBand(dist,.095,aa)+.38*inlayBand(dist+.41,.035,aa);
+                    float pulse=.65+.35*cos(_Time.y*(2+_RoyaleZone.w*6));
+                    baseColor+=half3(1,.37,.053)*(ring*(.61+.39*pulse)+.12*exp(-abs(dist)*2.3));
+                    baseColor+=half3(.032,.011,.003)*(1-smoothstep(-.2,.2,dist));
+                }
+                else baseColor*=1-.38*smoothstep(20.4,22.5,b);
                 Light light=GetMainLight(TransformWorldToShadowCoord(i.world));
                 half lighting=0.45+saturate(light.direction.y)*light.shadowAttenuation*0.8;
                 return half4(baseColor*lighting,1);

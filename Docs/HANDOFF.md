@@ -1,5 +1,9 @@
 # Continuação do Battle Royale X
 
+## Royale local — BRX-ROYALE-018 (22/12/2026)
+
+[Modo e parâmetros](engenharia/tarefas/BRX-ROYALE-018.md) implementados em `C:/dev/Battle-Royale-X`. No Editor usar F7 e Tab. O próximo build mobile abrirá a partida contínua de quatro classes, com três bots, kits rotativos por morte e RESET CD + VIDA. A seleção de lado inicia uma nova partida. [Play Mode](TEST_RESULTS_LAB_001.md) 442/442, incluindo quatro mapas e 144 posições iniciais. [Vista geral](engenharia/evidencias/BRX-ROYALE-018/br-mapa.png). APK desta etapa NÃO EXECUTADO. Aceite físico AGUARDANDO_VALIDACAO. O canal continua no 20.
+
 ## APK 20 publicado — BRX-RELEASE-017 (22/12/2026)
 
 **0.9.20-lab, código 20** é a [atualização pública](https://github.com/SbitContainer/Battle-Royale-X/releases/tag/android-lab-20). O APK, o catálogo e o inventário foram baixados sem autenticação e conferidos. O endereço consultado pelo jogo já retorna a versão 20. [Registro e limites](engenharia/tarefas/BRX-RELEASE-017.md) e [recibo](engenharia/releases/android-lab-20.json). Instalação 19 → 20, toque e desempenho no celular **AGUARDANDO_VALIDACAO**.

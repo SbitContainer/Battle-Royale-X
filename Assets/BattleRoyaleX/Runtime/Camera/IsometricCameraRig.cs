@@ -25,6 +25,12 @@ namespace BattleRoyaleX
             cam.fieldOfView = fieldOfView;
         }
 
+        public void SnapToTarget()
+        {
+            positioned = false;
+            LateUpdate();
+        }
+
         void LateUpdate()
         {
             if (targetA == null) return;

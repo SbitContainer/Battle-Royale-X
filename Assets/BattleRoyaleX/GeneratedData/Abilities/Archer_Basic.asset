@@ -33,11 +33,11 @@ MonoBehaviour:
   comboSecondDamageMultiplier: 1
   comboThirdDamageMultiplier: 1.25
   attackKind: 2
-  damage: 8
+  damage: 9
   range: 15
   width: 0.55
   height: 1.5
-  knockback: 1
+  knockback: 0
   clashable: 1
   blockable: 1
   parryable: 1

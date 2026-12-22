@@ -13,6 +13,15 @@ namespace BattleRoyaleX
         public CharacterDefinition archerDefinition;
         public VisualProfileRegistry visualProfiles;
 
+        public RoyaleMatch Royale { get; private set; }
+
+        public void StartRoyale(int cell)
+        {
+            if (Royale || cell < 0 || cell > 8) return;
+            Royale = gameObject.AddComponent<RoyaleMatch>();
+            Royale.Begin(this, cell);
+        }
+
         public CharacterClass PlayerClass => playerSlot != null && playerSlot.Definition != null
             ? playerSlot.Definition.characterClass : CharacterClass.Assassin;
         public PrototypeTrainingBot OpponentBot => fixedOpponent != null ? fixedOpponent.GetComponent<PrototypeTrainingBot>() : null;
@@ -22,6 +31,7 @@ namespace BattleRoyaleX
 
         public bool SwitchPlayerClass(CharacterClass characterClass)
         {
+            if (Royale) return Royale.TakeControl(characterClass);
             CharacterDefinition chosen = DefinitionFor(characterClass);
             if (playerSlot == null || chosen == null) return false;
             bool titan = IsTitanEvolved;
@@ -62,24 +72,28 @@ namespace BattleRoyaleX
 
         public void ResetHealth()
         {
+            if (Royale) { Royale.RestoreAll(true, false); return; }
             if (playerSlot != null) playerSlot.Health.RestoreFull();
             if (fixedOpponent != null) fixedOpponent.Health.RestoreFull();
         }
 
         public void ResetEnergy()
         {
+            if (Royale) { Royale.RestoreAll(false, true); return; }
             if (playerSlot != null) playerSlot.Energy.Restore(playerSlot.Energy.MaxEnergy);
             if (fixedOpponent != null) fixedOpponent.Energy.Restore(fixedOpponent.Energy.MaxEnergy);
         }
 
         public void ResetCooldowns()
         {
+            if (Royale) { Royale.ResetCooldowns(); return; }
             if (playerSlot != null) playerSlot.Abilities.ResetCooldowns();
             if (fixedOpponent != null) fixedOpponent.Abilities.ResetCooldowns();
         }
 
         public bool SetBotMode(PrototypeTrainingBot.TrainingMode mode)
         {
+            if (Royale) { Royale.SetBots(mode); return true; }
             EnsureOpponentIsWarrior();
             PrototypeTrainingBot bot = OpponentBot;
             if (bot == null) return false;
@@ -97,6 +111,7 @@ namespace BattleRoyaleX
 
         public void ResetLab()
         {
+            if (Royale) { Royale.Restart(); return; }
             if (fixedOpponent != null && warriorDefinition != null) fixedOpponent.Initialize(warriorDefinition);
             if (playerSlot != null && playerSlot.Definition != null) playerSlot.Initialize(playerSlot.Definition);
             EnsureOpponentIsWarrior();
@@ -104,7 +119,7 @@ namespace BattleRoyaleX
 
         public void EnsureOpponentIsWarrior()
         {
-            if (fixedOpponent == null || warriorDefinition == null) return;
+            if (Royale || fixedOpponent == null || warriorDefinition == null) return;
             if (fixedOpponent.Definition != warriorDefinition) fixedOpponent.Initialize(warriorDefinition);
             PrototypeTrainingBot bot = fixedOpponent.GetComponent<PrototypeTrainingBot>() ??
                 fixedOpponent.gameObject.AddComponent<PrototypeTrainingBot>();

@@ -404,6 +404,7 @@ namespace BattleRoyaleX
             Check(defeated.GetBool("Dead") && (defeatedCurrent.IsName("Death") || defeatedNext.IsName("Death")),
                 "Morte visual permanece ativa no mobile até o reinício da rodada");
             yield return TestArena015();
+            yield return TestRoyale018();
             Check(runtimeErrors==0,"Nenhum erro ou exceção durante a execução");
             CompleteTestRun("BRX LIVE FINAL");
         }
@@ -414,7 +415,8 @@ namespace BattleRoyaleX
             File.AppendAllText(reportPath,"\nResultado: "+passed+" passaram; "+failed+" falharam.\n");
             Debug.Log("["+marker+"] pass="+passed+" fail="+failed+" report="+reportPath);
             Time.captureDeltaTime = previousCaptureDelta; ownsCaptureStep = false;
-            foreach(var c in new[]{w,a}) c.GetComponent<PrototypeLocalInput>().enabled=true;
+            if (!FindAnyObjectByType<RoyaleMatch>())
+                foreach(var c in new[]{w,a}) c.GetComponent<PrototypeLocalInput>().enabled=true;
         }
 
         IEnumerator TestDefenseAndAI()
@@ -450,7 +452,7 @@ namespace BattleRoyaleX
             Vector3 blockedStart = a.transform.position;
             w.Abilities.TryUse(AbilitySlot.BasicAttack, Vector3.right);
             yield return new WaitForSeconds(0.6f);
-            Check(Near(a.Health.MaxHealth - a.Health.CurrentHealth, 19f * 0.25f) &&
+            Check(Near(a.Health.MaxHealth - a.Health.CurrentHealth, (w.Definition.basicAttack.damage + 6f) * 0.25f) &&
                 a.transform.position.x - blockedStart.x < 1.3f && Count(CombatEventKind.CounterHit,a) == 0,
                 "Counter também pode ser bloqueado: dano e empurrão reduzidos");
 

@@ -54,7 +54,7 @@ namespace BattleRoyaleX
 
         void Update()
         {
-            if (runtime == null || runtime.State == null || runtime.State.MovementLocked || dashing) return;
+            if (runtime == null || runtime.State == null || !controller.enabled || runtime.Health.IsDead || runtime.State.MovementLocked || dashing) return;
 
             float speed = runtime.Definition != null ? runtime.Definition.moveSpeed : 5f;
             speed *= runtime.Modifiers.moveSpeedMultiplier * runtime.MovementSpeedBonus * runtime.MovementSlowMultiplier;

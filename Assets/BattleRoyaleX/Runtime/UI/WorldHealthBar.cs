@@ -9,6 +9,7 @@ namespace BattleRoyaleX
         CharacterRuntime runtime;
         RectTransform fill;
         Camera worldCamera;
+        Canvas bar;
 
         void Start()
         {
@@ -27,7 +28,11 @@ namespace BattleRoyaleX
         void LateUpdate()
         {
             if (worldCamera == null) worldCamera = Camera.main;
-            if (worldCamera != null) transform.Find("WorldHealthBar").rotation = worldCamera.transform.rotation;
+            if (!bar) return;
+            var viewer = SmokeVisibility.LocalPlayer;
+            bar.enabled = !runtime.Health.IsDead && (!viewer || viewer == runtime ||
+                (!runtime.Abilities.IsExecutionHidden && !SmokeField.BlocksSight(viewer.transform.position, transform.position)));
+            if (worldCamera && bar.enabled) bar.transform.rotation = worldCamera.transform.rotation;
         }
 
         void Build()
@@ -38,7 +43,7 @@ namespace BattleRoyaleX
             rect.localPosition = new Vector3(0f, 2.35f, 0f);
             rect.sizeDelta = new Vector2(180f, 18f);
             rect.localScale = Vector3.one * 0.01f;
-            Canvas canvas = root.GetComponent<Canvas>();
+            Canvas canvas = bar = root.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
             canvas.sortingOrder = 20;
 

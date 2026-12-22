@@ -17,7 +17,7 @@ namespace BattleRoyaleX.EditorTools
             EnsureFolder(Root + "/Characters");
             EnsureFolder(Root + "/Items");
 
-            AbilityDefinition assassinAttack = Ability("Assassin_Basic", "Corte Rápido", AbilitySlot.BasicAttack, AbilityBehavior.MeleeAttack, 1.2f, 0f, 15f, 1.65f, 0.8f);
+            AbilityDefinition assassinAttack = Ability("Assassin_Basic", "Corte Rápido", AbilitySlot.BasicAttack, AbilityBehavior.MeleeAttack, 1.2f, 0f, 17f, 1.65f, 0.8f);
             assassinAttack.canDestroyMagicalProjectiles = true; assassinAttack.attackInteractionCooldown = 30f;
             assassinAttack.tags = AbilityTags.Physical | AbilityTags.Melee;
             assassinAttack.comboSteps = 3; assassinAttack.comboInputBuffer = 0.20f; assassinAttack.comboSecondDamageMultiplier = 1.05f; assassinAttack.comboThirdDamageMultiplier = 1.38f;
@@ -35,10 +35,10 @@ namespace BattleRoyaleX.EditorTools
             AbilityDefinition assassinExec = Buff("Assassin_Ult_A", "Execução", 32f, 50f, 4f, 1.35f, 0.92f, 1f, 1f, 1f);
             AbilityDefinition assassinHunt = Buff("Assassin_Ult_B", "Caçada", 28f, 45f, 6f, 0.82f, 1.22f, 1.15f, 1f, 0.55f);
 
-            AbilityDefinition warriorAttack = Ability("Warrior_Basic", "Corte Pesado", AbilitySlot.BasicAttack, AbilityBehavior.MeleeAttack, 1.55f, 0f, 13f, 2.2f, 1.25f);
+            AbilityDefinition warriorAttack = Ability("Warrior_Basic", "Corte Pesado", AbilitySlot.BasicAttack, AbilityBehavior.MeleeAttack, 1.55f, 0f, 15f, 2.2f, 1.25f);
             warriorAttack.canDestroyMagicalProjectiles = true; warriorAttack.attackInteractionCooldown = 30f;
             warriorAttack.tags = AbilityTags.Physical | AbilityTags.Melee | AbilityTags.Heavy; warriorAttack.heavy = true;
-            warriorAttack.startup = 0.15f; warriorAttack.recovery = 0.25f; warriorAttack.knockback = 1.5f;
+            warriorAttack.startup = 0.15f; warriorAttack.recovery = 0.25f; warriorAttack.knockback = 0f;
             warriorAttack.skillLockOnHit = 0.10f;
             warriorAttack.comboSteps = 3; warriorAttack.comboInputBuffer = 0.20f; warriorAttack.comboSecondDamageMultiplier = 1.12f; warriorAttack.comboThirdDamageMultiplier = 1.55f;
             AbilityDefinition warriorGuard = Defense("Warrior_Defense_Base", "Guarda de Aço", AbilityBehavior.Parry, DefenseKind.Parry, 3.2f, 7f, 0f, 0f, 0f, 0.7f, 0.12f, 0.75f);
@@ -131,7 +131,7 @@ namespace BattleRoyaleX.EditorTools
 
             // V1 Mage catalog. Values are deliberately editable and follow the closed laboratory specification.
             AbilityDefinition mageBasic = V1Projectile("Mage_Basic", "Orbe Arcano", AbilitySlot.BasicAttack,
-                AbilityBehavior.ProjectileAttack, 0.85f, 0f, 9f, 17f, false, false);
+                AbilityBehavior.ProjectileAttack, 0.85f, 0f, 10f, 17f, false, false);
             mageBasic.range = 8f; mageBasic.turnRate = 160f;
             AbilityDefinition mageS1A = V1Projectile("Mage_S1_A", "Faíscas Caçadoras", AbilitySlot.Skill1,
                 AbilityBehavior.SeekingProjectile, 6f, 14f, 4f, 11f, false, true);
@@ -172,7 +172,7 @@ namespace BattleRoyaleX.EditorTools
 
             // V1 Archer catalog.
             AbilityDefinition archerBasic = V1Projectile("Archer_Basic", "Disparo Preciso", AbilitySlot.BasicAttack,
-                AbilityBehavior.ProjectileAttack, 0.75f, 0f, 8f, 26f, true, false);
+                AbilityBehavior.ProjectileAttack, 0.75f, 0f, 9f, 26f, true, false);
             archerBasic.range = 15f;
             AbilityDefinition archerS1A = V1Projectile("Archer_S1_A", "Flechas Rastreadoras", AbilitySlot.Skill1,
                 AbilityBehavior.SeekingProjectile, 6.5f, 14f, 4f, 16f, true, true);
@@ -396,7 +396,14 @@ namespace BattleRoyaleX.EditorTools
                 if (basic == null) throw new System.InvalidOperationException("Missing basic attack asset.");
                 basic.cooldown = 0f;
                 basic.attackSpeedMultiplier = 1f;
-                if (basic.abilityId == "Warrior_Basic") basic.knockback = 0f;
+                basic.knockback = 0f;
+                switch (basic.abilityId)
+                {
+                    case "Warrior_Basic": basic.damage = 15f; break;
+                    case "Assassin_Basic": basic.damage = 17f; break;
+                    case "Mage_Basic": basic.damage = 10f; break;
+                    case "Archer_Basic": basic.damage = 9f; break;
+                }
                 EditorUtility.SetDirty(basic);
             }
         }

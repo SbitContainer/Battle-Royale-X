@@ -121,7 +121,7 @@ namespace BattleRoyaleX
 
         public bool Enter(int cell, CharacterRuntime controlled = null)
         {
-            if(!lab || !lab.playerSlot || !lab.fixedOpponent || !enabled || cell<0 || cell>=9) return false;
+            if(!lab || lab.Royale || !lab.playerSlot || !lab.fixedOpponent || !enabled || cell<0 || cell>=9) return false;
             int previous=Layout;
             Arrange((Layout+1)%Layouts.Length);
             if(!FindPair(cell,out var player,out var opponent))
@@ -139,7 +139,7 @@ namespace BattleRoyaleX
             return true;
         }
 
-        static void Arrive(CharacterRuntime hero,Vector3 location,Vector3 other)
+        internal static void Arrive(CharacterRuntime hero,Vector3 location,Vector3 other)
         {
             hero.ResetTransientState();
             if(hero.TryGetComponent<PrototypeTrainingBot>(out var bot)) bot.ResetAwareness();
@@ -152,6 +152,7 @@ namespace BattleRoyaleX
 
         void Update()
         {
+            if(Time.timeScale>0 && Input.GetKeyDown(KeyCode.F7) && !lab.Royale) lab.StartRoyale(1);
             if(Time.timeScale>0 && Input.GetKeyDown(KeyCode.F6)) Enter((Layout*2+2)%9);
         }
 

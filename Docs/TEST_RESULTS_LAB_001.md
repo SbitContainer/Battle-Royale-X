@@ -1,4 +1,4 @@
-# Matriz ao vivo — 22/12/2026 00:40:54
+# Matriz ao vivo — 22/12/2026 12:52:22
 
 Testes no Play Mode, com comandos às APIs reais e colisões da Unity. Não substituem avaliação humana de diversão.
 
@@ -406,6 +406,43 @@ Testes no Play Mode, com comandos às APIs reais e colisões da Unity. Não subs
 - PASSOU: Conjuração para captura de chuva
 - PASSOU: Geometria ativa no campo de chuva
 - PASSOU: Rastros iluminam pixels na câmera de jogo de chuva-jogo
+- PASSOU: BR018 quatro classes rivais e três bots
+- PASSOU: BR018 drop respeita raio e limiar de 50%
+- PASSOU: BR018 nove regiões, seis interações por região, 26 itens e quatro entradas no mapa 0
+- PASSOU: BR018 nove regiões, seis interações por região, 26 itens e quatro entradas no mapa 1
+- PASSOU: BR018 nove regiões, seis interações por região, 26 itens e quatro entradas no mapa 2
+- PASSOU: BR018 nove regiões, seis interações por região, 26 itens e quatro entradas no mapa 3
+- PASSOU: BR018 144 pontos iniciais livres de colisão e coleta imediata
+- PASSOU: BR018 posse sem curar ao trocar para Guerreiro
+- PASSOU: BR018 posse sem curar ao trocar para Assassino
+- PASSOU: BR018 posse sem curar ao trocar para Mago
+- PASSOU: BR018 posse sem curar ao trocar para Arqueiro
+- PASSOU: BR018 reset restaura todos os PV e recargas
+- PASSOU: BR018 runa adapta à classe e só pode ser recolhida uma vez
+- PASSOU: BR018 básico sem recuo e dano de Guerreiro
+- PASSOU: BR018 básico sem recuo e dano de Assassino
+- PASSOU: BR018 básico sem recuo e dano de Mago
+- PASSOU: BR018 básico sem recuo e dano de Arqueiro
+- PASSOU: BR018 mortes independentes 1
+- PASSOU: BR018 impede troca para um corpo morto
+- PASSOU: BR018 renascimento no lado original, três slots mudam e ciclo ABC 1
+- PASSOU: BR018 mortes independentes 2
+- PASSOU: BR018 renascimento no lado original, três slots mudam e ciclo ABC 2
+- PASSOU: BR018 mortes independentes 3
+- PASSOU: BR018 renascimento no lado original, três slots mudam e ciclo ABC 3
+- PASSOU: BR018 jogador renasce mantendo kit e controle
+- PASSOU: BR018 ex-jogador vira bot e renasce com novo kit também no reset
+- PASSOU: BR018 zona muda de setor sem causar dano
+- PASSOU: BR018 classe escolhida antes da partida 0
+- PASSOU: Rastros iluminam pixels na câmera de jogo de br-impacto
+- PASSOU: BR018 há impacto visual de básico durante o combate
+- PASSOU: BR018 três bots vão ao centro, usam habilidades e causam dano no mapa 0
+- PASSOU: BR018 classe escolhida antes da partida 1
+- PASSOU: BR018 três bots vão ao centro, usam habilidades e causam dano no mapa 1
+- PASSOU: BR018 classe escolhida antes da partida 2
+- PASSOU: BR018 três bots vão ao centro, usam habilidades e causam dano no mapa 2
+- PASSOU: BR018 classe escolhida antes da partida 3
+- PASSOU: BR018 três bots vão ao centro, usam habilidades e causam dano no mapa 3
 - PASSOU: Nenhum erro ou exceção durante a execução
 
-Resultado: 405 passaram; 0 falharam.
+Resultado: 442 passaram; 0 falharam.

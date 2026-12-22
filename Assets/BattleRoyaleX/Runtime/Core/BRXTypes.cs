@@ -12,7 +12,7 @@ namespace BattleRoyaleX
         // Friendly V1 name. Keep Marksman as a serialized alias for existing assets.
         Archer = Marksman
     }
-    public enum TeamId { Neutral = 0, PlayerOne = 1, PlayerTwo = 2 }
+    public enum TeamId { Neutral = 0, PlayerOne = 1, PlayerTwo = 2, PlayerThree = 3, PlayerFour = 4 }
     public enum AbilitySlot
     {
         BasicAttack = 0,

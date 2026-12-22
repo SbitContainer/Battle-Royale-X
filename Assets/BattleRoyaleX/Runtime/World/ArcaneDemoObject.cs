@@ -48,7 +48,7 @@ namespace BattleRoyaleX
             return false;
         }
 
-        public static ArcaneDemoObject Create(string objectName, ArcaneDemoKind demoKind, Vector3 position, Vector3 scale)
+        public static ArcaneDemoObject Create(string objectName, ArcaneDemoKind demoKind, Vector3 position, Vector3 scale, bool runtimeArt = false)
         {
             PrimitiveType primitive = demoKind == ArcaneDemoKind.SpeedRune ? PrimitiveType.Cylinder :
                 demoKind == ArcaneDemoKind.FragmentCrystal ? PrimitiveType.Sphere : PrimitiveType.Cube;
@@ -60,6 +60,7 @@ namespace BattleRoyaleX
             collider.isTrigger = true;
             ArcaneDemoObject result = go.AddComponent<ArcaneDemoObject>();
             result.kind = demoKind;
+            if (runtimeArt) return result;
             Renderer renderer = go.GetComponent<Renderer>();
             if (renderer != null)
             {
@@ -156,6 +157,16 @@ namespace BattleRoyaleX
             {
                 StartCoroutine(HideBush());
             }
+        }
+
+        internal void ResetForMatch()
+        {
+            runeReadyAt.Clear();
+            if (!bushHidden) return;
+            StopAllCoroutines();
+            bushHidden = false;
+            if (cachedRenderer) cachedRenderer.enabled = true;
+            art?.ScatterLeaves(0);
         }
 
         IEnumerator HideBush()

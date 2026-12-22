@@ -35,6 +35,10 @@ namespace BattleRoyaleX
         Text resultText;
         float eventVisibleUntil;
         bool built;
+        PrototypeLabController lab;
+        Text standings;
+        RectTransform locator, zone;
+        float nextRefresh;
 
         static readonly Color PanelColor = new Color(0.025f, 0.035f, 0.055f, 0.92f);
         static readonly Color PanelBorderColor = new Color(0.22f, 0.27f, 0.36f, 0.95f);
@@ -63,14 +67,72 @@ namespace BattleRoyaleX
         void Update()
         {
             if (!built) Build();
+            if (lab && lab.Royale)
+            {
+                UpdateRoyale(lab.Royale);
+                UpdateEventBanner();
+                return;
+            }
             UpdatePanel(leftPanel, playerOne, false);
             UpdatePanel(rightPanel, playerTwo, true);
             UpdateEventBanner();
             UpdateResult();
         }
 
+        void UpdateRoyale(RoyaleMatch match)
+        {
+            UpdatePanel(leftPanel, match.Human, false);
+            if (!standings)
+            {
+                resultPanel.SetActive(false);
+                var panel = (RectTransform)rightPanel.title.transform.parent;
+                foreach (Transform child in panel) child.gameObject.SetActive(false);
+                standings = CreateText(panel,"Royale",21,FontStyle.Bold,TextAnchor.MiddleRight,TextColor);
+                SetTopRect(standings.rectTransform,-16,-8,223,230,true);
+                var chart = CreateRect("Mapa",panel);
+                SetTopRect(chart,16,-20,210,210,false);
+                chart.pivot = Vector2.one * .5f;
+                chart.anchoredPosition = new Vector2(121,-125);
+                chart.gameObject.AddComponent<Image>().color = new Color(.065f,.16f,.21f);
+                for (int i = -1; i <= 1; i += 2)
+                {
+                    Marker(chart, "Setor", new Vector2(210,2), PanelColor).anchoredPosition = Vector2.up * i * 35;
+                    Marker(chart, "Setor", new Vector2(2,210), PanelColor).anchoredPosition = Vector2.right * i * 35;
+                }
+                zone = Marker(chart,"Confronto", Vector2.one * (420 * RoyaleMap.Radius / 90),Color.yellow);
+                locator = Marker(chart,"Você",Vector2.one * 13,Color.white);
+                locator.localRotation = Quaternion.Euler(0,0,45);
+            }
+            var p = match.Human.transform.position;
+            locator.anchoredPosition = new Vector2(p.x,p.z) * (210f/90);
+            var map = match.Map;
+            zone.anchoredPosition = new Vector2(map.Zone.x,map.Zone.z) * (210f/90);
+            if (Time.time < nextRefresh) return;
+            nextRefresh = Time.time + .2f;
+            zone.GetComponent<Image>().color = map.Remaining <= 5 ? new Color(1,.26f,.06f,.85f) : new Color(1,.71f,.18f,.7f);
+            string rows = "CONFRONTO  " + Mathf.CeilToInt(map.Remaining) + "s\n";
+            for (int i = 0; i < 4; i++)
+            {
+                var actor = match.Actor(i);
+                rows += "\n" + (actor == match.Human ? "VOCÊ" : actor.Definition.displayName.ToUpperInvariant()) +
+                    "   " + (actor.Health.IsDead ? Mathf.CeilToInt(match.Waiting(i)) + "s" : Mathf.CeilToInt(actor.Health.CurrentHealth) + " PV");
+            }
+            standings.text = rows;
+        }
+
+        static RectTransform Marker(RectTransform parent, string name, Vector2 size, Color color)
+        {
+            var rect = CreateRect(name,parent);
+            rect.sizeDelta = size;
+            var image = rect.gameObject.AddComponent<Image>();
+            image.color = color;
+            image.raycastTarget = false;
+            return rect;
+        }
+
         void Build()
         {
+            lab = GetComponent<PrototypeLabController>();
             if (built) return;
 
             font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
@@ -220,7 +282,7 @@ namespace BattleRoyaleX
         {
             if (panel == null || character == null || character.Definition == null) return;
 
-            string prefix = playerTwoSide ? "P2" : "P1";
+            string prefix = lab && lab.Royale ? "VOCÊ" : playerTwoSide ? "P2" : "P1";
             bool bot = character.GetComponent<PrototypeTrainingBot>() != null && character.GetComponent<PrototypeTrainingBot>().isActiveAndEnabled;
             panel.title.text = prefix + "  " + character.Definition.displayName.ToUpperInvariant() + (bot ? "  BOT" : "");
 
@@ -292,6 +354,7 @@ namespace BattleRoyaleX
         void OnCombatEvent(CombatEventData data)
         {
             if (eventText == null) return;
+            if (lab && lab.Royale && data.source != lab.playerSlot && data.target != lab.playerSlot) return;
             if ((data.kind == CombatEventKind.AbilityAttack || data.kind == CombatEventKind.AbilityGuard ||
                  data.kind == CombatEventKind.AbilityMove || data.kind == CombatEventKind.AbilityUltimate) &&
                 data.phase != AbilityPhase.Active) return;

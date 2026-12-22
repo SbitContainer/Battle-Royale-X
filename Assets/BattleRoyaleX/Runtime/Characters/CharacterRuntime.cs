@@ -58,7 +58,7 @@ namespace BattleRoyaleX
 
         void Start()
         {
-            if (definition != null) Initialize(definition);
+            if (definition != null && Abilities.GetEquipped(AbilitySlot.BasicAttack) == null) Initialize(definition);
         }
 
         public void Initialize(CharacterDefinition source)

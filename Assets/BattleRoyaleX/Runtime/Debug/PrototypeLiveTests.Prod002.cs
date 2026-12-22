@@ -160,7 +160,7 @@ namespace BattleRoyaleX
             AbilityDefinition grapple = lab.archerDefinition.GetVariant(AbilitySlot.Skill2, 1);
             AbilityDefinition overload = lab.archerDefinition.GetVariant(AbilitySlot.Ultimate, 1);
             AbilityDefinition rain = lab.archerDefinition.GetVariant(AbilitySlot.Ultimate, 2);
-            Check(Near(bowBasic.damage, 8f) && Near(bowBasic.range, 15f) &&
+            Check(Near(bowBasic.damage, 9f) && Near(bowBasic.range, 15f) &&
                 heavyArrow.width < 0.3f && heavyArrow.projectileSpeed >= 60f && heavyArrow.range >= 20f,
                 "Arqueiro: básico mais leve e Flecha Pesada fina, rápida e de longa distância");
             Check(trap.behavior == AbilityBehavior.PullTrap && grapple.behavior == AbilityBehavior.Grapple &&

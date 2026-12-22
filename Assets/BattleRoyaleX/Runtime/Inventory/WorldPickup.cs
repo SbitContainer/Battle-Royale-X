@@ -8,6 +8,10 @@ namespace BattleRoyaleX
     {
         public ItemDefinition item;
         public ChoicePickupGroup choiceGroup;
+        internal RoyaleMap adaptiveMap;
+        internal int adaptiveIndex;
+        ItemDefinition Resolve(CharacterRuntime character) =>
+            adaptiveMap ? adaptiveMap.Resolve(character.Definition.characterClass, adaptiveIndex) : item;
 
         Transform visual;
         TextMesh label;
@@ -47,15 +51,17 @@ namespace BattleRoyaleX
         public bool CanCollect(CharacterRuntime character)
         {
             return !collected && item != null && character != null && character.Inventory != null &&
-                character.Inventory.CanAdd(item);
+                !character.Health.IsDead && character.Inventory.CanAdd(Resolve(character));
         }
 
         public bool TryCollect(CharacterRuntime character)
         {
-            if (!CanCollect(character) || !character.Inventory.TryAdd(item)) return false;
+            if (!CanCollect(character)) return false;
+            var resolved = Resolve(character);
+            if (!character.Inventory.TryAdd(resolved)) return false;
             collected = true;
             CombatEvents.Raise(new CombatEventData(CombatEventKind.ItemPickup, transform.position, character, character,
-                item: item));
+                item: resolved));
             if (choiceGroup != null) choiceGroup.Choose(this);
             else Destroy(gameObject);
             return true;
@@ -75,8 +81,10 @@ namespace BattleRoyaleX
         void OnTriggerEnter(Collider other)
         {
             // Mobile collection is intentional through the PEGAR button. Desktop retains walk-over pickup.
-            if (Application.isMobilePlatform) return;
-            TryCollect(other.GetComponentInParent<CharacterRuntime>());
+            var actor = other.GetComponentInParent<CharacterRuntime>();
+            if (Application.isMobilePlatform || !actor || actor.GetComponent<PrototypeTrainingBot>() is { isActiveAndEnabled: true }) return;
+            if (actor.State.IsInvulnerable && actor.State.SkillsLocked) return;
+            TryCollect(actor);
         }
 
         CharacterRuntime[] nearbyCharacters = System.Array.Empty<CharacterRuntime>();
@@ -185,7 +193,9 @@ namespace BattleRoyaleX
             if (definition.kind == ItemKind.Variation && definition.variationAbility != null)
                 return definition.variationAbility.requiredClass == CharacterClass.Assassin
                     ? "ASSASSINO\n" + definition.displayName.Replace("Runa: ", "").ToUpperInvariant()
-                    : "GUERREIRO\n" + definition.displayName.Replace("Runa: ", "").ToUpperInvariant();
+                    : (definition.variationAbility.requiredClass == CharacterClass.Mage ? "MAGO" :
+                        definition.variationAbility.requiredClass == CharacterClass.Archer ? "ARQUEIRO" : "GUERREIRO")
+                        + "\n" + definition.displayName.Replace("Runa: ", "").ToUpperInvariant();
             return definition.displayName.ToUpperInvariant();
         }
 

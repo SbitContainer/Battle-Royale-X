@@ -100,6 +100,15 @@ namespace BattleRoyaleX
             Changed?.Invoke();
         }
 
+        internal void CancelActiveUse()
+        {
+            if (!usingItem) return;
+            StopAllCoroutines();
+            if (activeUseDuration > 0) runtime.State.LockInput(false);
+            ClearActiveUse();
+            Changed?.Invoke();
+        }
+
         void ClearActiveUse()
         {
             usingItem = false;

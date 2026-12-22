@@ -13,7 +13,7 @@ namespace BattleRoyaleX
         void OnGUI()
         {
             // The phone uses MENU / SKILLS; the desktop-only lab panel obscures the left touch area.
-            if (Application.isMobilePlatform) return;
+            if (Application.isMobilePlatform || (lab && lab.Royale)) return;
             if (labButton == null)
             {
                 labButton = new GUIStyle(GUI.skin.button);
@@ -51,7 +51,7 @@ namespace BattleRoyaleX
             if (toggled != evolved) lab.SetTitanEvolved(toggled);
             if (GUI.Button(new Rect(200, 312, 92, 28), "Reset HP")) lab.ResetHealth();
             if (GUI.Button(new Rect(297, 312, 92, 28), "Reset EN")) lab.ResetEnergy();
-            if (GUI.Button(new Rect(394, 312, 116, 28), "Reset CDs")) lab.ResetCooldowns();
+            if (GUI.Button(new Rect(394, 312, 116, 28), "CDs + VIDA")) { lab.ResetCooldowns(); lab.ResetHealth(); }
             if (GUI.Button(new Rect(20, 345, 100, 28), "Respawn")) lab.ResetLab();
             GUI.Label(new Rect(130, 350, 85, 24), "Modo bot");
             if (GUI.Button(new Rect(210, 345, 90, 28), "Normal")) lab.SetBotMode(PrototypeTrainingBot.TrainingMode.Normal);

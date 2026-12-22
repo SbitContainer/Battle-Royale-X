@@ -4,7 +4,7 @@ namespace BattleRoyaleX
 {
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CharacterRuntime))]
-    public sealed class PrototypeTrainingBot : MonoBehaviour
+    public sealed partial class PrototypeTrainingBot : MonoBehaviour
     {
         public enum Intent { Approach, Orbit, Evade, Defend, Counter, Attack, Recover, Search }
         public enum TrainingMode { Normal, Stationary, StationaryAttack }
@@ -70,6 +70,7 @@ namespace BattleRoyaleX
             if (runtime == null || e.source == null || e.source == runtime || e.source.TeamId == runtime.TeamId || e.ability == null) return;
             if (e.kind != CombatEventKind.AbilityAttack && e.kind != CombatEventKind.AbilityMove &&
                 e.kind != CombatEventKind.AbilityGuard && e.kind != CombatEventKind.AbilityUltimate) return;
+            if (match && (marching || target != e.source || e.source.Abilities.IsExecutionHidden)) return;
             if (e.phase != AbilityPhase.Startup || !CanSee(e.source.transform.position)) return;
             target = e.source;
             // Only public cast events. No reading future input, enemy energy, cooldowns or attack queues.
@@ -96,6 +97,7 @@ namespace BattleRoyaleX
         void Update()
         {
             if (runtime == null || runtime.Health == null || runtime.Abilities == null) return;
+            if (match) { UpdateRoyale(); return; }
             if (target == null) target = FindOpponent();
             if (target == null) return;
             if (!capturedTarget)

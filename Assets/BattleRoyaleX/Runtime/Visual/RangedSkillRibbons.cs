@@ -19,11 +19,34 @@ namespace BattleRoyaleX
         CharacterRuntime owner;
         ArcherProximityTrap trap;
         Transform rain;
+        CharacterRuntime struck;
+        Vector3 ImpactPoint => struck.transform.position + Vector3.up * .32f;
         Beat beat;
         int resetVersion, action, lanes;
         bool bow;
         float duration, born, scale;
         Color tint;
+
+        public static void BasicImpact(CombatEventData hit)
+        {
+            if (hit.kind != CombatEventKind.Hit || hit.value <= 0 || !hit.source || !hit.ability ||
+                hit.ability.slot != AbilitySlot.BasicAttack) return;
+            var fx = new GameObject("BasicImpact").AddComponent<RangedSkillRibbons>();
+            var role = hit.source.Definition.characterClass;
+            fx.struck = hit.target;
+            fx.transform.SetPositionAndRotation(fx.struck ? fx.ImpactPoint : hit.position,
+                Quaternion.LookRotation(hit.source.Motor.Facing));
+            fx.duration = role == CharacterClass.Warrior ? .22f : .16f;
+            fx.Init(Beat.Contact, hit.source, hit.ability, role == CharacterClass.Assassin ? 6 : 9);
+            fx.tint = role switch
+            {
+                CharacterClass.Warrior => new Color(1,.32f,.035f),
+                CharacterClass.Assassin => new Color(.72f,.24f,1),
+                CharacterClass.Mage => new Color(.12f,.72f,1),
+                _ => new Color(.35f,1,.52f)
+            };
+            fx.scale = role == CharacterClass.Warrior ? 1.12f : .87f;
+        }
 
         public static void Present(CombatEventData data)
         {
@@ -155,6 +178,19 @@ namespace BattleRoyaleX
                 Destroy(gameObject);
                 return;
             }
+            if (struck)
+            {
+                // Do not trace a blink or expose a concealed opponent.
+                var viewer = SmokeVisibility.LocalPlayer;
+                if ((ImpactPoint - transform.position).sqrMagnitude > 4 ||
+                    (viewer && viewer != struck && (struck.Abilities.IsExecutionHidden ||
+                    SmokeField.BlocksSight(viewer.transform.position, struck.transform.position))))
+                {
+                    Destroy(gameObject);
+                    return;
+                }
+                transform.position = ImpactPoint;
+            }
             if (beat == Beat.Windup) transform.position = owner.transform.position;
             if (beat == Beat.Rain) DrawRain();
             else if (beat == Beat.Storm) DrawStorm(age);
@@ -193,11 +229,22 @@ namespace BattleRoyaleX
                     float u = (float)j / Steps;
                     float width = .025f + .075f * Mathf.Sin(Mathf.PI * u);
                     Vector3 p, side;
+                    if (contact && struck)
+                    {
+                        // Tight luminous core with tapering splinters. Keep the silhouette readable.
+                        var spoke = ray + Vector3.up * (.18f + .46f * Mathf.Cos(i * 2.3f));
+                        p = spoke * span * (.06f + .68f * progress * progress + u * (.49f + progress * .4f));
+                        side = axis * .72f + Vector3.up * .52f;
+                        width *= (1.8f - 1.55f * u);
+                        Pair(i, j, p, side * width, Color.Lerp(Color.white, tint, Mathf.Min(1,u * 2.7f)), alpha);
+                        continue;
+                    }
                     if (contact)
                     {
                         p = (ray + Vector3.up * (.3f + .4f * Mathf.Sin(i * 3f))) * span *
                             (.05f + progress * (.54f + .75f * u));
-                        side = axis;
+                        side = axis + Vector3.up * .38f;
+                        width *= Mathf.Sin(Mathf.PI * u) * 1.5f;
                     }
                     else if (bow)
                     {
@@ -212,6 +259,12 @@ namespace BattleRoyaleX
                         side = Radial(angle + u * 1.95f + progress * 2.8f);
                         p = side * (.14f + progress * (.44f + .46f * u) * scale) +
                             Vector3.up * (u * .86f - .36f);
+                    }
+                    // Thin trailing sparks paired with a bright traveling crest.
+                    if (!contact && !charging)
+                    {
+                        p += Vector3.up * (.18f * Mathf.Sin(angle + u * Tau + progress * 5));
+                        width *= .65f + .85f * Mathf.Pow(Mathf.Max(0, 1 - Mathf.Abs(progress - u)), 6);
                     }
                     Pair(i, j, p, side * width, Color.Lerp(tint, Color.white, u * u), alpha);
                 }

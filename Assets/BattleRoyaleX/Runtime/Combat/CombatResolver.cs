@@ -89,9 +89,8 @@ namespace BattleRoyaleX
                 away.y = 0f;
                 if (away.sqrMagnitude > 0.001f) pushDirection = away.normalized;
             }
-            bool warriorBasic = attacker.Definition != null && attacker.Definition.characterClass == CharacterClass.Warrior &&
-                hitbox.Packet.ability != null && hitbox.Packet.ability.slot == AbilitySlot.BasicAttack;
-            if (!warriorBasic && finalDamage > 0f && hitbox.Packet.knockback > 0f && target.Motor != null)
+            bool basic = hitbox.Packet.ability != null && hitbox.Packet.ability.slot == AbilitySlot.BasicAttack;
+            if (!basic && finalDamage > 0f && hitbox.Packet.knockback > 0f && target.Motor != null)
                 target.Motor.ApplyImpulse(pushDirection,
                     hitbox.Packet.knockback * (outcome == CombatOutcome.Blocked ? 0.25f : 1f), hitbox.Packet.isCounter ? 0.28f : 0.12f);
             if (hitbox.Packet.isCounter && outcome == CombatOutcome.Hit)

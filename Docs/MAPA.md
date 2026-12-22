@@ -4,6 +4,7 @@ Mapeado por leitura local em 03/10/2026. Caminhos abaixo são relativos a `Asset
 
 | Setor A e entrada | Consumidores B/C observados | Contrato e prova necessária |
 |---|---|---|
+| Royale local — `Runtime/World/RoyaleMatch.cs`, `RoyaleMap.cs`, `PrototypeTrainingBot.Royale.cs` | Laboratório, toque, inventário, visão, câmera, HUD e combate | Quatro classes únicas, três bots, controle transferível, recarga e vida, kits por morte. Conferir pontos iniciais, cobertura e zona em `PrototypeLiveTests.Royale.cs`. |
 | Arena local — `Runtime/World/ArcaneArena.cs`, `Enter`, `ArenaMasonry`, `ArcaneDemoObject` | Menu, laboratório, visibilidade, mira, Hitbox e apresentações | Quatro combinações dos encaixes e nove entradas. Testar lado controlado, proteção, I14–I18, runa e capturas com `PrototypeLiveTests.Arena.cs`. |
 | Input: `Runtime/Input/PrototypeMobileTouchControls.cs`, `SubmitCast`; `.Settings.cs`, `CycleLabVariation` | AbilityController, PrototypeLabController, Motor, HUD e preview | Toque/arraste/cancelamento; menu não bloqueia seletores de arena; teste EventSystem e Android |
 | Habilidades: `Runtime/Abilities/AbilityController.cs`, `TryUseInternal`, `ResetTransientState`; partials V1/Hunt | Hitbox, campos/clones, Energy, State, Motor, eventos e recast na UI | Uma ativação válida/custo, cleanup por owner, cooldown e direção; matriz PlayMode |

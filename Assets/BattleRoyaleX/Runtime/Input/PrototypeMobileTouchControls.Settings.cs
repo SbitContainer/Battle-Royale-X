@@ -17,7 +17,7 @@ namespace BattleRoyaleX
         readonly Dictionary<AbilitySlot, Text> labVariationLabels = new Dictionary<AbilitySlot, Text>();
         RectTransform settingsPanel, editToolbar;
         RectTransform selectedButton;
-        Text infoText, editStatus, playerLabel, botModeLabel;
+        Text infoText, editStatus, playerLabel, botModeLabel, modeLabel, centerLabel, mapHeading;
         PrototypeCombatLabController combatLab;
         bool menuOpen, editingLayout, ownsPause;
         float previousTimeScale;
@@ -34,7 +34,7 @@ namespace BattleRoyaleX
             menu.anchorMin = menu.anchorMax = new Vector2(0.5f, 1f);
             playerLabel = AddLabel(menu, "", 20);
             playerLabel.rectTransform.anchoredPosition = new Vector2(0f, -68f);
-            var reset = MenuButton(safeRoot, "RESET COOLDOWNS", new Vector2(340f, -60f), new Vector2(330f, 80f), ResetLabCooldowns);
+            var reset = MenuButton(safeRoot, "RESET CD + VIDA", new Vector2(340f, -60f), new Vector2(330f, 80f), ResetLabCooldowns);
             reset.anchorMin = reset.anchorMax = new Vector2(0.5f, 1f);
 
             settingsPanel = CreateRect(safeRoot, "CombatSettings");
@@ -78,6 +78,7 @@ namespace BattleRoyaleX
             if (combatLab)
             {
                 var heading = AddLabel(settingsPanel, "MAPA  /  NOVA ENTRADA", 23);
+                mapHeading = heading;
                 var title = heading.rectTransform;
                 title.anchorMin = title.anchorMax = title.pivot = Vector2.one * .5f;
                 title.sizeDelta = new Vector2(350,50);
@@ -89,9 +90,17 @@ namespace BattleRoyaleX
                     var button = MenuButton(settingsPanel, sectors[i],
                         new Vector2(-488 + (i%3-1)*116, 103-(i/3)*112), new Vector2(106,99), () =>
                         {
+                            if (combatLab.Royale)
+                            {
+                                combatLab.Royale.Enter(cell);
+                                ClearTouches();
+                                CloseSettings();
+                                return;
+                            }
                             var arena = combatLab.GetComponent<ArcaneArena>();
                             if (arena && arena.Enter(cell, player)) CloseSettings();
                         });
+                    if (cell == 4) centerLabel = button.GetComponentInChildren<Text>();
                     button.GetComponent<Image>().color = new Color(.055f,.29f,.30f,1);
                 }
             }
@@ -101,6 +110,8 @@ namespace BattleRoyaleX
             RectTransform bot = MenuButton(settingsPanel, "BOT", new Vector2(-500f, -275f),
                 new Vector2(350f, 72f), () => CycleBotMode());
             botModeLabel = bot.GetComponentInChildren<Text>();
+            modeLabel = MenuButton(settingsPanel, "BATTLE ROYALE", new Vector2(-500, -364),
+                new Vector2(350, 72), ToggleRoyale).GetComponentInChildren<Text>();
             RefreshLabControls();
         }
 
@@ -139,10 +150,27 @@ namespace BattleRoyaleX
         public PrototypeTrainingBot.TrainingMode CurrentBotMode => combatLab != null
             ? combatLab.BotMode : PrototypeTrainingBot.TrainingMode.Normal;
 
+        public void ToggleRoyale()
+        {
+            if (!combatLab) return;
+            CloseSettings();
+            if (combatLab.Royale)
+            {
+                PrototypeCombatLabController.ReturnToDuel = true;
+                UnityEngine.SceneManagement.SceneManager.LoadScene(
+                    UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
+                return;
+            }
+            combatLab.StartRoyale(1);
+            SelectPlayer(combatLab.playerSlot);
+        }
+
         public void ResetLabCooldowns()
         {
             if (combatLab == null) combatLab = FindAnyObjectByType<PrototypeCombatLabController>();
-            if (combatLab != null) combatLab.ResetCooldowns();
+            if (!combatLab) return;
+            combatLab.ResetCooldowns();
+            combatLab.ResetHealth();
         }
 
         void UpdateLabControls()
@@ -157,6 +185,9 @@ namespace BattleRoyaleX
             SetLabVariationLabel(AbilitySlot.Defense, 1, "SKILL 1");
             SetLabVariationLabel(AbilitySlot.Movement, 2, "SKILL 2");
             SetLabVariationLabel(AbilitySlot.Ultimate, 3, "ULT");
+            if (modeLabel) modeLabel.text = combatLab.Royale ? "TREINO 1 x 1" : "BATTLE ROYALE";
+            if (centerLabel) centerLabel.text = combatLab.Royale ? "Auto" : "Centro";
+            if (mapHeading) mapHeading.text = combatLab.Royale ? "NOVA PARTIDA / LADO" : "MAPA  /  NOVA ENTRADA";
             if (botModeLabel != null) botModeLabel.text = "BOT: " + BotModeName(combatLab.BotMode);
         }
 
@@ -285,6 +316,12 @@ namespace BattleRoyaleX
             PrototypeCombatLabController lab = FindAnyObjectByType<PrototypeCombatLabController>();
             if (lab != null && lab.playerSlot != null)
             {
+                if (lab.Royale)
+                {
+                    for (int i = 1; i < 4; i++)
+                        if (SelectLabClass((CharacterClass)(((int)lab.PlayerClass+i)%4))) return;
+                    return;
+                }
                 CharacterClass next = lab.PlayerClass == CharacterClass.Assassin ? CharacterClass.Warrior :
                     lab.PlayerClass == CharacterClass.Warrior ? CharacterClass.Mage :
                     lab.PlayerClass == CharacterClass.Mage ? CharacterClass.Archer : CharacterClass.Assassin;
@@ -297,7 +334,12 @@ namespace BattleRoyaleX
         public bool SelectLabClass(CharacterClass characterClass)
         {
             PrototypeCombatLabController lab = FindAnyObjectByType<PrototypeCombatLabController>();
-            if (lab == null || lab.playerSlot == null || !lab.SwitchPlayerClass(characterClass)) return false;
+            if (lab == null || lab.playerSlot == null) return false;
+            if (!lab.SwitchPlayerClass(characterClass))
+            {
+                if (lab.Royale && infoText) infoText.text = "Aguarde o renascimento dessa classe. Feche o menu para retomar a partida.";
+                return false;
+            }
             SelectPlayer(lab.playerSlot);
             RefreshSkillInfo();
             return true;
@@ -306,14 +348,18 @@ namespace BattleRoyaleX
         {
             if (chosen == null) return;
             ClearTouches(); player = chosen; nearbyPickup = null;
-            foreach (var actor in FindObjectsByType<CharacterRuntime>())
+            if (!combatLab || !combatLab.Royale)
             {
-                actor.ResetTransientState();
-                var keyboard = actor.GetComponent<PrototypeLocalInput>(); if (keyboard != null) keyboard.enabled = false;
-                var bot = actor.GetComponent<PrototypeTrainingBot>() ?? actor.gameObject.AddComponent<PrototypeTrainingBot>();
-                bot.runInEditor = runInEditor;
-                bot.enabled = actor != player;
-                bot.ResetAwareness();
+                foreach (var actor in FindObjectsByType<CharacterRuntime>())
+                {
+                    actor.ResetTransientState();
+                    var keyboard = actor.GetComponent<PrototypeLocalInput>();
+                    if (keyboard) keyboard.enabled = false;
+                    var bot = actor.GetComponent<PrototypeTrainingBot>() ?? actor.gameObject.AddComponent<PrototypeTrainingBot>();
+                    bot.runInEditor = runInEditor;
+                    bot.enabled = actor != player;
+                    bot.ResetAwareness();
+                }
             }
             SmokeVisibility.LocalPlayer = chosen;
             if (playerLabel != null) playerLabel.text = "VOCÊ: " + chosen.Definition.displayName.ToUpperInvariant();

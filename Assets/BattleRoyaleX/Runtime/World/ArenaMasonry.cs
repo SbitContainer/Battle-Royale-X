@@ -174,6 +174,39 @@ namespace BattleRoyaleX
             }
         }
 
+        internal Mesh BuildDistrict()
+        {
+            // Keep the cardinal and diagonal approaches clear, even after quarter turns.
+            Cover(new Vector3(-8,0,4),1.8f,1.5f);
+            Cover(new Vector3(8,0,-4),1.8f,1.5f);
+            Landmark(new Vector3(5,0,11));
+            Landmark(new Vector3(-5,0,-11));
+            for (int i=0;i<14;i++)
+            {
+                var p=new Vector3(Range(2,8),0,Range(11.9f,13.3f)) * (i%2==0 ? 1 : -1);
+                if(style==0) Fern(p,Range(.65f,1.58f));
+                else if(style==1) Tier(p,.26f,.26f,Range(.41f,1.1f),0,gem*.68f,5,.22f);
+                else Tier(p,.42f,.42f,Range(.25f,.59f),.72f,stone*.74f,6);
+            }
+            return Finish();
+        }
+
+        internal Mesh BuildRim()
+        {
+            for(int i=-15;i<=15;i++)
+            {
+                var p=new Vector3(i*3,0,45);
+                Tier(p,2,.75f,.52f,.92f,stone);
+                Tier(p+Up*.52f,1.62f,.49f,.085f,1,Bronze);
+                if(i%3==0) Plinth(p,1.71f);
+                else Fern(p,1.12f);
+                var rock=p+Vector3.forward*Range(1.8f,3.8f)-Up*2.7f;
+                Tier(rock,Range(2.1f,3.4f),3.6f,Range(2.4f,4.5f),.42f,stone*.45f,7);
+            }
+            for(int i=-2;i<=2;i++) Landmark(new Vector3(i*18,0,46.4f));
+            return Finish();
+        }
+
         internal Mesh Build()
         {
             Cover(new Vector3(9,0,9),2,2);
@@ -202,6 +235,11 @@ namespace BattleRoyaleX
             }
             Landmark(new Vector3(10,0,23.8f));
             Landmark(new Vector3(17,0,23.8f));
+            return Finish();
+        }
+
+        Mesh Finish()
+        {
             var mesh=new Mesh { name="Arcane district "+style };
             mesh.SetVertices(vertices);
             mesh.SetTriangles(indices,0);
