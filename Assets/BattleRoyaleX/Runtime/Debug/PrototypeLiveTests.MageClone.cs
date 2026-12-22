@@ -103,10 +103,10 @@ namespace BattleRoyaleX
             {
                 camera.transform.position = a.transform.position + new Vector3(7, 10, -9);
                 camera.transform.LookAt(a.transform.position + Vector3.up * .7f); camera.fieldOfView = 45;
-                camera.targetTexture = target; camera.Render(); RenderTexture.active = target;
+                camera.targetTexture = target; RenderTestFrame(camera); RenderTexture.active = target;
                 shown.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); shown.Apply();
                 foreach (Renderer renderer in renderers) renderer.enabled = false;
-                camera.Render(); RenderTexture.active = target;
+                RenderTestFrame(camera); RenderTexture.active = target;
                 hidden.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); hidden.Apply();
                 System.IO.Directory.CreateDirectory("Logs/Bug011");
                 System.IO.File.WriteAllBytes("Logs/Bug011/mage-clones-visible.png", shown.EncodeToPNG());

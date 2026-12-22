@@ -8,6 +8,8 @@ namespace BattleRoyaleX
     {
         enum Beat { Windup, Release, Contact, Storm, Rain, Trap, Ripples }
         const int Steps = 12;
+        const int BoltLayers = 4;
+        const int ArrowLayers = 3;
         const float Tau = Mathf.PI * 2f;
         static Material glow;
         static int users;
@@ -86,7 +88,8 @@ namespace BattleRoyaleX
             fx.transform.SetParent(visual, false);
             fx.trap = field.GetComponent<ArcherProximityTrap>();
             if (mode == Beat.Rain) fx.rain = field.transform;
-            fx.Init(mode, field.Owner, field.Ability, 8);
+            int count = mode == Beat.Storm ? 5 * BoltLayers : mode == Beat.Rain ? 8 * ArrowLayers : 8;
+            fx.Init(mode, field.Owner, field.Ability, count);
         }
 
         void Init(Beat mode, CharacterRuntime source, AbilityDefinition skill, int count)
@@ -154,6 +157,7 @@ namespace BattleRoyaleX
             }
             if (beat == Beat.Windup) transform.position = owner.transform.position;
             if (beat == Beat.Rain) DrawRain();
+            else if (beat == Beat.Storm) DrawStorm(age);
             else if (duration > 0) DrawBurst(age / duration);
             else DrawField(age);
             mesh.vertices = vertices;
@@ -214,27 +218,58 @@ namespace BattleRoyaleX
             }
         }
 
+        // Local coordinates are scaled by the live field. Keep each fork attached to
+        // its parent while the core flashes and the wider blue afterglow decays.
+        void DrawStorm(float age)
+        {
+            Color blue = new Color(.055f, .28f, 1f);
+            Color ice = new Color(.53f, .9f, 1f);
+            for (int line = 0; line < lanes; line += BoltLayers)
+            {
+                int i = line / BoltLayers;
+                float phase = age * 2.4f + i * .4f;
+                float t = Mathf.Repeat(phase, 1f);
+                float seed = Mathf.Floor(phase) * 1.9f + i * 2.4f;
+                Vector3 site = Radial(seed) * (.19f + .135f * i);
+                float flash = 1f - t * t;
+                Vector3 fork = site;
+                for (int j = 0; j <= Steps; j++)
+                {
+                    float u = (float)j / Steps;
+                    float zig = Mathf.Sin(j * 22.8f + seed + t) * Mathf.Sin(Mathf.PI * u);
+                    Vector3 p = site + Vector3.up * (u * 1.36f) + Radial(seed + j) * (.15f * zig);
+                    if (j == 5) fork = p;
+                    float light = flash * (1f - u * u);
+                    Pair(line, j, p, Vector3.right * (.018f + .021f * flash), ice, light);
+                    Pair(line + 1, j, p, Vector3.right * .124f, blue, light * .68f);
+
+                    Vector3 ray = Radial(u * Tau);
+                    Pair(line + 3, j, site + ray * (.04f + t * .19f) + Vector3.up * .018f,
+                        ray * .048f, Color.Lerp(ice, blue, t), flash);
+                }
+                Vector3 branch = Radial(seed + 1.8f) * .29f;
+                for (int j = 0; j <= Steps; j++)
+                {
+                    float u = (float)j / Steps;
+                    Vector3 p = Vector3.Lerp(fork, site + branch, u) +
+                        Radial(seed + j * 2.6f) * (.046f * Mathf.Sin(u * Mathf.PI));
+                    Pair(line + 2, j, p, Vector3.right * (.025f - .018f * u), tint, flash);
+                }
+            }
+        }
+
         void DrawField(float age)
         {
             for (int i = 0; i < lanes; i++)
             {
-                float phase = age * (beat == Beat.Storm ? 2.4f : 1.3f) + i * .618f;
+                float phase = age * 1.3f + i * .618f;
                 float t = Mathf.Repeat(phase, 1f);
                 float seed = Mathf.Floor(phase) * 1.9f + i * 2.4f;
                 Vector3 site = Radial(seed) * (.22f + .1f * (i % 6));
-                float flash = Mathf.Clamp01(1f - t * 2.7f);
                 for (int j = 0; j <= Steps; j++)
                 {
                     float u = (float)j / Steps;
-                    if (beat == Beat.Storm)
-                    {
-                        // Fixed strike positions for each flash, with a forked, trembling silhouette.
-                        float zig = Mathf.Sin(j * 22.8f + seed + t) * Mathf.Sin(Mathf.PI * u);
-                        Vector3 p = site + Vector3.up * u * 1.22f + Radial(seed + j) * (.14f * zig);
-                        Pair(i, j, p, Vector3.right * (.012f + .024f * flash),
-                            Color.Lerp(tint, Color.white, flash * .9f), flash * (1f - u * u));
-                    }
-                    else if (beat == Beat.Trap)
+                    if (beat == Beat.Trap)
                     {
                         bool armed = trap != null && trap.enabled;
                         float radius = armed ? .35f + .02f * Mathf.Sin(age * 5f) : .9f - t * .8f;
@@ -268,10 +303,16 @@ namespace BattleRoyaleX
                 for (int j = 0; j <= Steps; j++)
                 {
                     float u = (float)j / Steps;
-                    Pair(line, j, basePoint + Vector3.up * u * .76f,
-                        Vector3.right * (.032f - u * .022f), Color.Lerp(Color.white, tint, u * 2f), .95f - u);
+                    Vector3 spine = basePoint + Vector3.up * (u * .94f);
+                    Pair(line, j, spine, Vector3.right * (.044f - u * .036f),
+                        Color.Lerp(Color.white, tint, u * 2f), 1f - u * u);
+                    Pair(line + 1, j, spine, Vector3.right * (.115f - .08f * u),
+                        new Color(1f, .21f, .015f), .72f * (1f - u));
+                    float wing = u * 2f - 1f;
+                    Vector3 tip = basePoint + new Vector3(wing * .079f, Mathf.Abs(wing) * .17f - .04f, 0);
+                    Pair(line + 2, j, tip, Vector3.right * .028f, tint, 1f - wing * wing);
                 }
-                line++;
+                line += ArrowLayers;
             }
             int start = line * (Steps + 1) * 2;
             System.Array.Clear(vertices, start, vertices.Length - start);

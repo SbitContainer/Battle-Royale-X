@@ -1,10 +1,10 @@
 # Continuação do Battle Royale X
 
-## Arena e gestos — BRX-VISUAL-015 (20/12/2026)
+## Arena e gestos — BRX-VISUAL-015 (21/12/2026)
 
 [Registro, planta e projeção das estruturas](engenharia/tarefas/BRX-VISUAL-015.md). A cena existente monta quatro módulos ao iniciar. Em MENU / SKILLS, a grade MAPA / NOVA ENTRADA alterna a composição e reposiciona os dois jogadores. F6 no Editor. Novas apresentações para as quatro classes, campos do Mago e Arqueiro e seis elementos de terreno. Orbe Pesado ativa I17.
 
-C# compilado via Roslyn da Unity com as referências locais. Validações estáticas passaram. **AGUARDANDO_VALIDACAO** no Editor. A Unity saiu com código 198 antes de entrar em Play Mode e o Hub aguarda aceite dos termos. Após ativar a licença, rodar Run Live Test Matrix e conferir as imagens em `Logs/Arena015`. Sem novo APK. A entrega 19 abaixo é anterior a estas mudanças.
+Licença liberada. Unity 6000.6.1f1 com renderização em cópia isolada, 48/48 verificações visuais de estrutura e [405/405 em Play Mode](TEST_RESULTS_LAB_001.md). Conferidas [20 capturas](engenharia/evidencias/BRX-VISUAL-015/unity/arena.png) das quatro classes e do cenário. Tempestade e Chuva ganharam contraste e comparação com o mesmo quadro sem os rastros. O indexador de busca do Editor registrou uma exceção na abertura, antes da matriz. Nenhum erro capturado pela matriz durante a execução. **AGUARDANDO_VALIDACAO** de toque, fluidez e desempenho no aparelho. Sem novo APK. A entrega 19 abaixo é anterior a estas mudanças.
 
 ## APK19 publicado — BRX-RELEASE-014 (31/10/2026)
 

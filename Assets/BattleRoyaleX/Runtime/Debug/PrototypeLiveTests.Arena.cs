@@ -45,7 +45,7 @@ namespace BattleRoyaleX
                 Check(moved && distance>=6 && distance<=10 && Mathf.Abs(p.x-(cell%3-1)*13)<=6.1f &&
                     Mathf.Abs(p.z-(1-cell/3)*13)<=6.1f && arena.Layout==(i+1)%4,
                     "Entrada em região aproximada e separação segura "+cell+" / mapa "+arena.Layout);
-                if(i==0) CaptureArena015("setores",new Vector3(0,52,-28),Vector3.zero,52);
+                if(i==0) CaptureArena015("setores",new Vector3(0,52,-28),Vector3.zero,58);
             }
             Check(props.Select((x,i)=>Vector3.Distance(x.transform.position,start[i])<.01f).All(ok=>ok),
                 "Objetos voltam ao encaixe original sem deriva");
@@ -59,7 +59,7 @@ namespace BattleRoyaleX
             for(int i=0; i<3 && arena.Layout!=0; i++) arena.Enter(4);
             ResetPair(6);
             yield return null;
-            CaptureArena015("arena",new Vector3(0,52,-28),Vector3.zero,52);
+            CaptureArena015("arena",new Vector3(0,52,-28),Vector3.zero,58);
             CaptureArena015("jardim",new Vector3(-2,8,1),new Vector3(-8,1,10),51);
             CaptureArena015("prisma",new Vector3(17,6,-9),new Vector3(12,1,0),46);
             CaptureArena015("ruinas",new Vector3(4,7,-19),new Vector3(6,1,-10),51);
@@ -83,7 +83,11 @@ namespace BattleRoyaleX
                 Check(ribbons && ribbons.GetComponent<MeshRenderer>().enabled &&
                     ribbons.GetComponent<MeshFilter>().sharedMesh.bounds.size.sqrMagnitude>.01f,
                     "Geometria ativa no campo de "+label);
-                CaptureArena015(label,new Vector3(2,6,-12),new Vector3(0,1,0),46);
+                var gameCam=Camera.main;
+                CaptureArena015(label+"-jogo",gameCam.transform.position,
+                    gameCam.transform.position+gameCam.transform.forward,gameCam.fieldOfView,
+                    ribbons ? ribbons.GetComponent<MeshRenderer>() : null);
+                CaptureArena015(label,new Vector3(2,8,-12),new Vector3(0,1,0),46);
                 yield return new WaitForSeconds(3.5f);
             }
         }
@@ -124,7 +128,24 @@ namespace BattleRoyaleX
             CaptureArena015("cristal",crystal+new Vector3(3,4,-6),crystal,42);
         }
 
-        void CaptureArena015(string label,Vector3 eye,Vector3 focus,float fov)
+        static void RenderTestFrame(Camera cam)
+        {
+            // Render() does not repeat the health bars' LateUpdate for the temporary camera angle.
+            var bars=FindObjectsByType<WorldHealthBar>().Select(x=>x.transform.Find("WorldHealthBar"))
+                .Where(x=>x!=null).ToArray();
+            var rotations=bars.Select(x=>x.rotation).ToArray();
+            try
+            {
+                foreach(var bar in bars) bar.rotation=cam.transform.rotation;
+                cam.Render();
+            }
+            finally
+            {
+                for(int i=0;i<bars.Length;i++) bars[i].rotation=rotations[i];
+            }
+        }
+
+        void CaptureArena015(string label,Vector3 eye,Vector3 focus,float fov,MeshRenderer effect=null)
         {
             Camera cam=Camera.main;
             var pos=cam.transform.position;
@@ -139,12 +160,29 @@ namespace BattleRoyaleX
                 cam.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(focus-eye));
                 cam.fieldOfView=fov;
                 cam.targetTexture=rt;
-                cam.Render();
+                RenderTestFrame(cam);
                 RenderTexture.active=rt;
                 frame.ReadPixels(new Rect(0,0,1280,720),0,0);
                 frame.Apply();
                 Directory.CreateDirectory("Logs/Arena015");
                 File.WriteAllBytes("Logs/Arena015/"+label+".png",frame.EncodeToPNG());
+                if(effect && effect.enabled)
+                {
+                    // Compare the same instant with only the field's ribbon mesh removed.
+                    var shown=frame.GetPixels32();
+                    effect.enabled=false;
+                    try { RenderTestFrame(cam); }
+                    finally { effect.enabled=true; }
+                    RenderTexture.active=rt;
+                    frame.ReadPixels(new Rect(0,0,1280,720),0,0);
+                    frame.Apply();
+                    var hidden=frame.GetPixels32();
+                    int pixels=0;
+                    for(int i=0;i<shown.Length;i++)
+                        if(shown[i].r+shown[i].g+shown[i].b-hidden[i].r-hidden[i].g-hidden[i].b>45) pixels++;
+                    Debug.Log("[BRX ARENA015 RENDER] "+label+" litPixels="+pixels);
+                    Check(pixels>200,"Rastros iluminam pixels na câmera de jogo de "+label);
+                }
             }
             finally
             {

@@ -1,4 +1,4 @@
-# Matriz ao vivo — 31/10/2026 18:19:55
+# Matriz ao vivo — 21/12/2026 21:20:22
 
 Testes no Play Mode, com comandos às APIs reais e colisões da Unity. Não substituem avaliação humana de diversão.
 
@@ -351,6 +351,61 @@ Testes no Play Mode, com comandos às APIs reais e colisões da Unity. Não subs
 - PASSOU: Golpe final gera vitória do Guerreiro na HUD
 - PASSOU: Golpe fatal emite morte uma vez, explosão de sangue e marca no chão
 - PASSOU: Morte visual permanece ativa no mobile até o reinício da rodada
+- PASSOU: Arena com quatro módulos e configuração inicial do laboratório
+- PASSOU: Menu seleciona Centro e retoma o laboratório
+- PASSOU: Seis objetos arcanos com apresentação própria
+- PASSOU: Entrada em região aproximada e separação segura 0 / mapa 1
+- PASSOU: Entrada em região aproximada e separação segura 1 / mapa 2
+- PASSOU: Entrada em região aproximada e separação segura 2 / mapa 3
+- PASSOU: Entrada em região aproximada e separação segura 3 / mapa 0
+- PASSOU: Entrada em região aproximada e separação segura 4 / mapa 1
+- PASSOU: Entrada em região aproximada e separação segura 5 / mapa 2
+- PASSOU: Entrada em região aproximada e separação segura 6 / mapa 3
+- PASSOU: Entrada em região aproximada e separação segura 7 / mapa 0
+- PASSOU: Entrada em região aproximada e separação segura 8 / mapa 1
+- PASSOU: Entrada em região aproximada e separação segura 0 / mapa 2
+- PASSOU: Entrada em região aproximada e separação segura 1 / mapa 3
+- PASSOU: Entrada em região aproximada e separação segura 2 / mapa 0
+- PASSOU: Entrada em região aproximada e separação segura 3 / mapa 1
+- PASSOU: Entrada em região aproximada e separação segura 4 / mapa 2
+- PASSOU: Entrada em região aproximada e separação segura 5 / mapa 3
+- PASSOU: Entrada em região aproximada e separação segura 6 / mapa 0
+- PASSOU: Entrada em região aproximada e separação segura 7 / mapa 1
+- PASSOU: Entrada em região aproximada e separação segura 8 / mapa 2
+- PASSOU: Entrada em região aproximada e separação segura 0 / mapa 3
+- PASSOU: Entrada em região aproximada e separação segura 1 / mapa 0
+- PASSOU: Entrada em região aproximada e separação segura 2 / mapa 1
+- PASSOU: Entrada em região aproximada e separação segura 3 / mapa 2
+- PASSOU: Entrada em região aproximada e separação segura 4 / mapa 3
+- PASSOU: Entrada em região aproximada e separação segura 5 / mapa 0
+- PASSOU: Entrada em região aproximada e separação segura 6 / mapa 1
+- PASSOU: Entrada em região aproximada e separação segura 7 / mapa 2
+- PASSOU: Entrada em região aproximada e separação segura 8 / mapa 3
+- PASSOU: Entrada em região aproximada e separação segura 0 / mapa 0
+- PASSOU: Entrada em região aproximada e separação segura 1 / mapa 1
+- PASSOU: Entrada em região aproximada e separação segura 2 / mapa 2
+- PASSOU: Entrada em região aproximada e separação segura 3 / mapa 3
+- PASSOU: Entrada em região aproximada e separação segura 4 / mapa 0
+- PASSOU: Entrada em região aproximada e separação segura 5 / mapa 1
+- PASSOU: Entrada em região aproximada e separação segura 6 / mapa 2
+- PASSOU: Entrada em região aproximada e separação segura 7 / mapa 3
+- PASSOU: Entrada em região aproximada e separação segura 8 / mapa 0
+- PASSOU: Objetos voltam ao encaixe original sem deriva
+- PASSOU: Proteção de entrada recíproca com movimento livre
+- PASSOU: Entrada libera combate
+- PASSOU: A região acompanha o jogador após trocar de lado
+- PASSOU: Moita intacta oculta apenas de fora
+- PASSOU: Fase cancela e prisma reflete o eixo normal sem elevar dano
+- PASSOU: Barreira amplifica uma vez
+- PASSOU: Orbe abre a moita
+- PASSOU: Runa acelera quem entrou
+- PASSOU: Oito fragmentos locais, sem cadeia, com uma lista de acertos por explosão
+- PASSOU: Conjuração para captura de tempestade
+- PASSOU: Geometria ativa no campo de tempestade
+- PASSOU: Rastros iluminam pixels na câmera de jogo de tempestade-jogo
+- PASSOU: Conjuração para captura de chuva
+- PASSOU: Geometria ativa no campo de chuva
+- PASSOU: Rastros iluminam pixels na câmera de jogo de chuva-jogo
 - PASSOU: Nenhum erro ou exceção durante a execução
 
-Resultado: 350 passaram; 0 falharam.
+Resultado: 405 passaram; 0 falharam.

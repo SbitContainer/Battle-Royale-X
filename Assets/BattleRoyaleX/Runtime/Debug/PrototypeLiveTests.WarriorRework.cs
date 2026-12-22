@@ -38,7 +38,7 @@ namespace BattleRoyaleX
             {
                 camera.transform.position=w.transform.position+new Vector3(5,7,-7);
                 camera.transform.LookAt(w.transform.position+Vector3.up*.5f);camera.fieldOfView=40;
-                camera.targetTexture=target;camera.Render();RenderTexture.active=target;
+                camera.targetTexture=target;RenderTestFrame(camera);RenderTexture.active=target;
                 image.ReadPixels(new Rect(0,0,1280,720),0,0);image.Apply();
                 System.IO.Directory.CreateDirectory("Logs/Warrior007");
                 System.IO.File.WriteAllBytes("Logs/Warrior007/"+label+".png",image.EncodeToPNG());
