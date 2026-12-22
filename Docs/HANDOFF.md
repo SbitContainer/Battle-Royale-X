@@ -1,5 +1,9 @@
 # Continuação do Battle Royale X
 
+## APK 21 publicado — BRX-RELEASE-019 (22/12/2026)
+
+**0.9.21-lab, código 21** disponível pelo botão ATUALIZAÇÃO e no [GitHub](https://github.com/SbitContainer/Battle-Royale-X/releases/tag/android-lab-21). Confirmados os três downloads públicos e o catálogo consultado pelo jogo. A partida abre com três bots e troca de classe em MENU / SKILLS. [Conferência e limites](engenharia/tarefas/BRX-RELEASE-019.md) e [recibo](engenharia/releases/android-lab-21.json). Atualização 20 → 21 no aparelho, toque, desempenho e equilíbrio **AGUARDANDO_VALIDACAO**.
+
 ## Royale local — BRX-ROYALE-018 (22/12/2026)
 
 [Modo e parâmetros](engenharia/tarefas/BRX-ROYALE-018.md) implementados em `C:/dev/Battle-Royale-X`. No Editor usar F7 e Tab. O próximo build mobile abrirá a partida contínua de quatro classes, com três bots, kits rotativos por morte e RESET CD + VIDA. A seleção de lado inicia uma nova partida. [Play Mode](TEST_RESULTS_LAB_001.md) 442/442, incluindo quatro mapas e 144 posições iniciais. [Vista geral](engenharia/evidencias/BRX-ROYALE-018/br-mapa.png). APK desta etapa NÃO EXECUTADO. Aceite físico AGUARDANDO_VALIDACAO. O canal continua no 20.
