@@ -45,9 +45,9 @@ namespace BattleRoyaleX
                     if (a.abilityId == "Mage_Basic")
                         detail = $"Orbe {a.damage:0.#} dano, alcance {a.range:0.#} m. Curva até 20° para o oponente mais próximo; segure e arraste para mirar.";
                     else if (a.abilityId == "Archer_Basic")
-                        detail = $"Flecha {a.damage:0.#} dano, alcance {a.range:0.#} m. Mira automaticamente no inimigo mais próximo dentro do alcance.";
+                        detail = $"Flecha {a.damage:0.#} dano, alcance {a.range:0.#} m. Mira assistida de 100% até 5 m a 60% nos 15 m. Arraste para mira manual.";
                     else if (a.abilityId == "Archer_S1_B")
-                        detail = $"Tiro manual fino a {a.projectileSpeed:0.#} m/s, alcance {a.range:0.#} m. Dano {a.damage:0.#} de perto, até {a.damage*1.8f:0.#} no limite. Segure e arraste ou use o cursor.";
+                        detail = $"Tiro de {a.width:0.#} m de largura a {a.projectileSpeed:0.#} m/s, alcance {a.range:0.#} m. Dano {a.damage:0.#} de perto, até {a.damage*1.8f:0.#} no limite. Toque para disparar ou arraste para mirar.";
                     else detail += $" · velocidade {a.projectileSpeed:0.#} m/s · largura {a.width:0.#} m.";
                     break;
                 case AbilityBehavior.PullTrap:
@@ -71,7 +71,7 @@ namespace BattleRoyaleX
                     detail = $"Vulto de {a.movementDistance:0.#} m; a alma segue logo atrás. A travessia causa {a.damage:0.#} dano.";
                     break;
                 case AbilityBehavior.CloneTeleport:
-                    detail = $"Cria 3 ecos que avançam e disparam um orbe de {a.damage:0.#} dano cada. Arraste o segundo toque na direção do clone escolhido em até {a.secondActivationWindow:0.#} s.";
+                    detail = $"Cria 3 ecos que avançam e disparam um orbe de {a.damage:0.#} dano cada. Em {a.secondActivationWindow:0.#} s, arraste uma vez por eco. Cada salto causa 16 no centro original ou 5 no trajeto.";
                     break;
                 case AbilityBehavior.Repulsion:
                     detail = $"Círculo de chamas: {a.damage:0.#} dano em {a.explosionRadius:0.#} m, empurra {a.knockback:0.#} m e reduz velocidade em {a.slowPercent*100:0}% por {a.fieldDuration:0.#} s.";

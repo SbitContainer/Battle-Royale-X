@@ -52,7 +52,7 @@ MonoBehaviour:
   fragmentTrigger: 0
   heavy: 0
   attackInteractionCooldown: 30
-  projectileSpeed: 17
+  projectileSpeed: 26
   explosionRadius: 2.5
   clashDamageFactor: 0.25
   turnRate: 160

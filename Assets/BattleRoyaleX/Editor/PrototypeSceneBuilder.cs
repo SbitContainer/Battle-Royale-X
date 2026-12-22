@@ -64,7 +64,7 @@ namespace BattleRoyaleX.EditorTools
             vfxRouter.profiles=lab.visualProfiles;
             AirdropManager drop = systems.AddComponent<AirdropManager>();
             drop.firstDropDelay = 12f;
-            drop.itemPool = AssetDatabase.FindAssets("t:ItemDefinition", new[]{"Assets/BattleRoyaleX/GeneratedData/Items"}).Select(g=>AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(g))).Where(x=>x!=null).ToList();
+            drop.itemPool = AssetDatabase.FindAssets("t:ItemDefinition", new[]{"Assets/BattleRoyaleX/GeneratedData/Items"}).Select(g=>AssetDatabase.LoadAssetAtPath<ItemDefinition>(AssetDatabase.GUIDToAssetPath(g))).Where(x=>x!=null && !WorldPickup.IsPotion(x)).ToList();
 
             CreateGroundPickups();
             CreateArcaneDemoObjects();
@@ -120,7 +120,7 @@ namespace BattleRoyaleX.EditorTools
             string[] ids={
                 "Var_Assassin_Counter","Var_Assassin_Double","Var_Assassin_Travel","Var_Assassin_Return","Var_Assassin_Exec","Var_Assassin_Hunt",
                 "Var_Warrior_Parry","Var_Warrior_Fortress","Var_Warrior_Impact","Var_Warrior_Advance","Var_Warrior_Ret","Var_Warrior_Push",
-                "Heal","Heal","Smoke","Smoke","Energy","Cooldown","Backpack4","Repulsion","Barrier","Null"
+                "Barrier","Repulsion","Smoke","Smoke","Null","Cooldown","Backpack4","Repulsion","Barrier","Null"
             };
             Vector3[] positions={
                 new Vector3(-15,0.25f,-11),new Vector3(-11,0.25f,-11),new Vector3(-7,0.25f,-11),

@@ -11,8 +11,10 @@ namespace BattleRoyaleX
         Coroutine routine;
 
         [Header("Natural regeneration")]
-        [Min(0f)] public float outOfCombatDelay = 8f;
-        [Min(0f)] public float naturalPercentPerSecond = 0.025f;
+        [Min(0f)] public float outOfCombatDelay = 5f;
+        [Min(0f)] public float naturalPercentPerSecond = 1f / 6f;
+        float recoveryCombat = float.NegativeInfinity;
+        float missing;
         public float LastCombatTime { get; private set; } = -999f;
 
         public bool IsRegenerating => routine != null;
@@ -31,15 +33,25 @@ namespace BattleRoyaleX
         void Update()
         {
             if (routine != null || health == null || health.IsDead || health.CurrentHealth >= health.MaxHealth) return;
-            if (Time.time - Mathf.Max(LastCombatTime, health.LastDamageTime) < outOfCombatDelay) return;
-            health.Heal(health.MaxHealth * naturalPercentPerSecond * Time.deltaTime);
+            float combat = Mathf.Max(LastCombatTime, health.LastDamageTime);
+            float elapsed = Time.time - combat - outOfCombatDelay;
+            if (elapsed < 0f) return;
+            if (combat != recoveryCombat)
+            {
+                recoveryCombat = combat;
+                missing = health.MaxHealth - health.CurrentHealth;
+            }
+            float target = health.MaxHealth - missing * (1f - Mathf.Clamp01(elapsed * naturalPercentPerSecond));
+            if (target > health.CurrentHealth) health.Heal(target - health.CurrentHealth);
         }
 
         void OnCombatEvent(CombatEventData data)
         {
             if (runtime == null) return;
             bool damaging = data.kind == CombatEventKind.Hit ||
-                data.kind == CombatEventKind.Block && data.value > 0f || data.kind == CombatEventKind.Clash;
+                data.kind == CombatEventKind.Block || data.kind == CombatEventKind.Clash ||
+                data.kind == CombatEventKind.Parry || data.kind == CombatEventKind.Reflect ||
+                data.kind == CombatEventKind.Dodge || data.kind == CombatEventKind.Nullify;
             if (damaging && (data.source == runtime || data.target == runtime)) LastCombatTime = Time.time;
         }
 

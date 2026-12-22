@@ -200,8 +200,8 @@ namespace BattleRoyaleX
             Check(Near(w.Health.CurrentHealth,w.Health.MaxHealth), "Travessia não causa friendly fire");
             a.teamId=TeamId.PlayerTwo;
             ResetPair(2f); w.Motor.Teleport(new Vector3(-1f,1f,3f)); Physics.SyncTransforms();
-            a.Abilities.TryUse(AbilitySlot.Movement); yield return new WaitForSeconds(0.7f);
-            Check(Near(w.Health.CurrentHealth,w.Health.MaxHealth), "Travessia fora do trajeto não acerta");
+            a.Abilities.TryUse(AbilitySlot.Movement, Vector3.left); yield return new WaitForSeconds(0.7f);
+            Check(Near(w.Health.CurrentHealth,w.Health.MaxHealth), "Travessia manual fora do trajeto não acerta");
             ResetPair(4f);
             var wall=GameObject.CreatePrimitive(PrimitiveType.Cube); wall.name="Test_DashWall";
             wall.transform.position=new Vector3(0,1.5f,0);wall.transform.localScale=new Vector3(0.5f,3f,4f);Physics.SyncTransforms();
@@ -288,20 +288,15 @@ namespace BattleRoyaleX
             w.Inventory.UseSlot(0); yield return new WaitForSeconds(0.5f);
             bool kept=w.Inventory.Slots.Count==1; yield return new WaitForSeconds(0.55f);
             Check(kept && w.Inventory.Slots.Count==0 && w.Abilities.GetEquipped(AbilitySlot.Defense)==Ability("Warrior_Defense_A"), "Runa só é consumida ao concluir troca de cerca de 0.8 s");
-            var pickup=FindObjectsByType<WorldPickup>().FirstOrDefault(p=>p.choiceGroup==null && p.item.kind==ItemKind.Heal);
-            if(pickup!=null)
+            var available = FindObjectsByType<WorldPickup>();
+            Check(!available.Any(p => WorldPickup.IsPotion(p.item)), "BR022 sem poções no chão");
+            var pickup = available.FirstOrDefault(p => !p.choiceGroup && p.item.kind == ItemKind.Tactical);
+            if (pickup)
             {
-                w.Motor.Teleport(pickup.transform.position+Vector3.up*0.4f+Vector3.back*1.2f);
-                w.Motor.SetMoveInput(Vector2.up); yield return new WaitForSeconds(0.3f); w.Motor.SetMoveInput(Vector2.zero);
-                bool collectedHeal=w.Inventory.Slots.Any(i=>i.kind==ItemKind.Heal);
-                Check(collectedHeal, "Coleta real de poção por colisão entra no inventário");
-                w.Health.ApplyDamage(30f); float beforeGroundHeal=w.Health.CurrentHealth;
-                if(collectedHeal) w.Inventory.UseSlot(0);
-                yield return new WaitForSeconds(1f);
-                Check(collectedHeal && w.Health.CurrentHealth>beforeGroundHeal && w.Health.CurrentHealth<beforeGroundHeal+Item("Heal").amount &&
-                    !w.Inventory.Slots.Any(i=>i.kind==ItemKind.Heal), "Poção do chão inicia cura progressiva e é consumida");
+                w.Motor.Teleport(pickup.transform.position + Vector3.up * .5f);
+                yield return new WaitForSeconds(.25f);
             }
-            else { Check(false,"Coleta real de poção por colisão entra no inventário"); Check(false,"Poção coletada do chão conclui a cura e é consumida"); }
+            Check(w.Inventory.Slots.Any(i => i.kind == ItemKind.Tactical), "BR022 coleta automática por proximidade");
 
             stage = "Itens táticos: repulsão, barreira, fumaça e campo nulo";
             ResetPair(3f); ap=a.transform.position;
@@ -344,7 +339,7 @@ namespace BattleRoyaleX
             Check(choices.Length==3, "Airdrop apresenta três opções");
             if(choices.Length>0)
             {
-                var choice=choices[0]; choice.item=Item("Heal");
+                var choice=choices[0]; choice.item=Item("Smoke");
                 // Move the test group to clear ground; exercise pickup physics, not Choose directly.
                 group.transform.position=Vector3.up*0.5f;
                 Vector3 chosenPosition=choice.transform.position;

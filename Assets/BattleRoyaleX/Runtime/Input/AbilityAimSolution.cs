@@ -85,17 +85,9 @@ namespace BattleRoyaleX
 
         public static Vector3 ClonePoint(CharacterRuntime owner, AbilityDefinition ability, Vector3 direction)
         {
-            Vector3 best = owner.transform.position;
-            float score = float.NegativeInfinity;
-            foreach (ArcaneCloneMotion clone in Object.FindObjectsByType<ArcaneCloneMotion>())
-            {
-                OwnedAbilityEffect marker = clone.GetComponent<OwnedAbilityEffect>();
-                if (marker == null || marker.Owner != owner || marker.Ability != ability) continue;
-                Vector3 offset = clone.transform.position - owner.transform.position; offset.y = 0f;
-                float dot = Vector3.Dot(direction.normalized, offset.normalized);
-                if (dot > score) { score = dot; best = clone.transform.position; }
-            }
-            return best;
+            var controller = owner.GetComponent<CloneTeleportController>();
+            var target = controller && controller.Ability == ability ? controller.Select(direction) : null;
+            return target ? owner.Motor.BoundedDestination(target.transform.position) : owner.transform.position;
         }
 
         public static float GrappleDistance(CharacterRuntime owner, AbilityDefinition ability, Vector3 direction,

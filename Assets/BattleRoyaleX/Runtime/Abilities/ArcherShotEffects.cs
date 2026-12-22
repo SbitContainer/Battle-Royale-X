@@ -25,9 +25,9 @@ namespace BattleRoyaleX
             packet.damage = baseDamage * Mathf.Lerp(1f, 1.8f,
                 Mathf.Clamp01(Vector3.Distance(origin, transform.position) / range));
             hit.UpdatePacket(packet);
-            // The narrow, fast arrow can cross an entire Hurtbox between physics frames.
+            // The fast arrow can cross an entire Hurtbox between physics frames.
             var contacts=Physics.OverlapCapsule(previousPosition, transform.position,
-                .14f, ~0, QueryTriggerInteraction.Collide);
+                packet.ability.width * .5f, ~0, QueryTriggerInteraction.Collide);
             foreach(var collider in contacts) hit.ResolveTravelContact(collider);
             if (hit.Cancelled) return;
             foreach (Collider collider in contacts)

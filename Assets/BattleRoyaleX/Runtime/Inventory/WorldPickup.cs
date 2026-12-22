@@ -28,6 +28,7 @@ namespace BattleRoyaleX
 
         void Start()
         {
+            if (IsPotion(item)) { gameObject.SetActive(false); Destroy(gameObject); return; }
             if (!refill) BuildPresentation();
         }
 
@@ -62,17 +63,36 @@ namespace BattleRoyaleX
             }
         }
 
+        public static bool IsPotion(ItemDefinition value) =>
+            value && (value.kind == ItemKind.Heal || value.kind == ItemKind.Energy);
+
+        public bool TryAutoCollect(CharacterRuntime actor)
+        {
+            if (!actor || actor.GetComponent<PrototypeTrainingBot>() is { isActiveAndEnabled: true } ||
+                actor.State.IsInvulnerable && actor.State.SkillsLocked || choiceGroup ||
+                (actor.transform.position - transform.position).sqrMagnitude > 4f || Time.timeScale == 0) return false;
+            Vector3 from = actor.transform.position + Vector3.up * .25f;
+            Vector3 to = transform.position;
+            to.y = from.y;
+            if (Physics.Linecast(from, to, out var wall, ~0, QueryTriggerInteraction.Ignore) &&
+                !wall.collider.GetComponentInParent<CharacterRuntime>()) return false;
+            return TryCollect(actor);
+        }
+
         public bool CanCollect(CharacterRuntime character)
         {
-            return !collected && item != null && character != null && character.Inventory != null &&
+            return !collected && item != null && !IsPotion(item) && character != null && character.Inventory != null &&
                 !character.Health.IsDead && character.Inventory.CanAdd(Resolve(character));
         }
 
-        public bool TryCollect(CharacterRuntime character)
+        internal bool CanEquip(CharacterRuntime actor) => !collected && item && actor && actor.Inventory &&
+            !choiceGroup && actor.Inventory.CanEquipDirectly(Resolve(actor));
+
+        public bool TryCollect(CharacterRuntime character, bool equip = false)
         {
-            if (!CanCollect(character)) return false;
+            if (equip ? !CanEquip(character) : !CanCollect(character)) return false;
             var resolved = Resolve(character);
-            if (!character.Inventory.TryAdd(resolved)) return false;
+            if (equip ? !character.Inventory.EquipDirectly(resolved) : !character.Inventory.TryAdd(resolved)) return false;
             collected = true;
             if (refill) refill.Collected(this);
             CombatEvents.Raise(new CombatEventData(CombatEventKind.ItemPickup, transform.position, character, character,
@@ -82,24 +102,28 @@ namespace BattleRoyaleX
             return true;
         }
 
-        public static WorldPickup FindNearestCollectible(CharacterRuntime character, float radius)
+        public static WorldPickup FindNearestCollectible(CharacterRuntime character, float radius, bool allowEquip = false)
         {
             if (character == null) return null;
             float maxSqr = radius * radius;
             return FindObjectsByType<WorldPickup>(FindObjectsSortMode.None)
                 .Where(pickup => pickup != null &&
-                    (pickup.transform.position - character.transform.position).sqrMagnitude <= maxSqr && pickup.CanCollect(character))
+                    (pickup.transform.position - character.transform.position).sqrMagnitude <= maxSqr &&
+                    (pickup.CanCollect(character) || allowEquip && pickup.CanEquip(character)))
                 .OrderBy(pickup => (pickup.transform.position - character.transform.position).sqrMagnitude)
                 .FirstOrDefault();
         }
 
         void OnTriggerEnter(Collider other)
         {
-            // Mobile collection is intentional through the PEGAR button. Desktop retains walk-over pickup.
             var actor = other.GetComponentInParent<CharacterRuntime>();
-            if (Application.isMobilePlatform || !actor || actor.GetComponent<PrototypeTrainingBot>() is { isActiveAndEnabled: true }) return;
-            if (actor.State.IsInvulnerable && actor.State.SkillsLocked) return;
-            TryCollect(actor);
+            if (choiceGroup)
+            {
+                if (!Application.isMobilePlatform && actor && actor.GetComponent<PrototypeTrainingBot>() is not { isActiveAndEnabled: true } &&
+                    !(actor.State.IsInvulnerable && actor.State.SkillsLocked)) TryCollect(actor);
+                return;
+            }
+            TryAutoCollect(actor);
         }
 
         CharacterRuntime[] nearbyCharacters = System.Array.Empty<CharacterRuntime>();

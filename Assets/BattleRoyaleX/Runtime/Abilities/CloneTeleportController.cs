@@ -11,6 +11,10 @@ namespace BattleRoyaleX
         float opensAt;
         float expiresAt;
 
+        public Vector3 Center { get; private set; }
+        public int Remaining => clones.Count;
+        public const float CenterRadius = 1.2f, PathRadius = .6f;
+        public const float CenterDamage = 16f, PathDamage = 5f;
         public AbilityDefinition Ability { get; private set; }
         public bool CanTeleport => Ability != null && Time.time >= opensAt && Time.time <= expiresAt && clones.Count > 0;
 
@@ -19,6 +23,7 @@ namespace BattleRoyaleX
             Cancel();
             runtime = source;
             Ability = ability;
+            Center = transform.position;
             opensAt = Time.time + Mathf.Max(0f, ability.secondActivationDelay);
             expiresAt = opensAt + Mathf.Max(0.2f, ability.secondActivationWindow);
             float distance = Mathf.Max(2f, ability.movementDistance);
@@ -27,12 +32,13 @@ namespace BattleRoyaleX
                 Vector3 direction = Quaternion.Euler(0f, i * 120f, 0f) * runtime.Motor.Facing;
                 GameObject clone = CreateProjection(runtime);
                 clone.name = $"ArcaneClone_{i + 1}";
-                clone.transform.position = transform.position + direction * Mathf.Min(2.2f, distance * 0.5f);
+                clone.transform.position = Center;
                 clone.transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
                 Collider collider = clone.GetComponent<Collider>();
                 if (collider != null) Destroy(collider);
                 clone.AddComponent<OwnedAbilityEffect>().Configure(runtime, ability);
-                clone.AddComponent<ArcaneCloneMotion>().Configure(runtime, ability, direction);
+                clone.AddComponent<ArcaneCloneMotion>().Configure(runtime, ability, direction,
+                    runtime.Motor.BoundedDestination(Center + direction * distance));
                 clones.Add(clone);
             }
         }
@@ -94,27 +100,62 @@ namespace BattleRoyaleX
             if (!CanTeleport || runtime == null || runtime.Health == null || runtime.Health.IsDead) return false;
             desiredDirection.y = 0f;
             if (desiredDirection.sqrMagnitude < 0.001f) desiredDirection = runtime.Motor.Facing;
+            GameObject best = Select(desiredDirection);
+            if (!best) return false;
+            Vector3 start = transform.position;
+            Vector3 end = runtime.Motor.BoundedDestination(best.transform.position);
+            if ((end - best.transform.position).sqrMagnitude > .04f) return false;
+            runtime.Motor.Teleport(end);
+            clones.Remove(best);
+            Destroy(best);
+            opensAt = Time.time + .18f;
+            Strike(start, end);
+            if (clones.Count == 0) Cancel();
+            return true;
+        }
+
+        internal GameObject Select(Vector3 direction)
+        {
             GameObject best = null;
-            float bestDot = float.NegativeInfinity;
-            foreach (GameObject clone in clones)
+            float score = float.NegativeInfinity;
+            foreach (var clone in clones)
             {
-                if (clone == null) continue;
-                Vector3 direction = clone.transform.position - transform.position;
-                direction.y = 0f;
-                float dot = Vector3.Dot(desiredDirection.normalized, direction.normalized);
-                if (dot <= bestDot) continue;
-                bestDot = dot;
+                if (!clone) continue;
+                Vector3 offset = clone.transform.position - transform.position;
+                offset.y = 0;
+                float dot = Vector3.Dot(direction.normalized, offset.normalized);
+                if (dot <= score) continue;
+                score = dot;
                 best = clone;
             }
-            if (best == null) return false;
-            runtime.Motor.TravelTo(best.transform.position);
-            Cancel();
-            return true;
+            return best;
+        }
+
+        // One victim registry per jump. The central strike takes precedence where the zones overlap.
+        void Strike(Vector3 start, Vector3 end)
+        {
+            ArcaneLightning.Strike(start, end, Center, runtime.Elements.Rune(Ability.slot));
+            var hit = new GameObject("EchoLightning").AddComponent<Hitbox>();
+            hit.transform.position = Center;
+            var packet = new DamagePacket(runtime, Ability, end - start)
+            {
+                attackKind = AttackKind.Area,
+                damage = CenterDamage * runtime.Modifiers.damageMultiplier,
+                knockback = 0, explosionRadius = 0
+            };
+            hit.Configure(runtime, packet, Vector3.one, .05f);
+            hit.GetComponent<Collider>().enabled = false;
+            foreach (var contact in Physics.OverlapSphere(Center, CenterRadius, ~0, QueryTriggerInteraction.Collide))
+                hit.TryResolveHurtbox(contact.GetComponent<Hurtbox>());
+            packet.damage = PathDamage * runtime.Modifiers.damageMultiplier;
+            hit.UpdatePacket(packet);
+            foreach (var contact in Physics.OverlapCapsule(start, end, PathRadius, ~0, QueryTriggerInteraction.Collide))
+                hit.TryResolveHurtbox(contact.GetComponent<Hurtbox>());
         }
 
         void Update()
         {
-            if (Ability != null && Time.time > expiresAt) Cancel();
+            if (Ability != null && (Time.time > expiresAt || !runtime || runtime.Health.IsDead)) Cancel();
         }
 
         public void Cancel()
@@ -131,25 +172,23 @@ namespace BattleRoyaleX
     {
         CharacterRuntime owner;
         AbilityDefinition ability;
-        Vector3 direction;
+        Vector3 direction, start, destination;
         float bornAt;
         bool fired;
 
-        public void Configure(CharacterRuntime source, AbilityDefinition definition, Vector3 forward)
+        public void Configure(CharacterRuntime source, AbilityDefinition definition, Vector3 forward, Vector3 endpoint)
         {
             owner = source; ability = definition; direction = forward.normalized; bornAt = Time.time;
+            start = transform.position;
+            destination = endpoint;
         }
 
         void Update()
         {
             if (owner == null || owner.Health == null || owner.Health.IsDead) { Destroy(gameObject); return; }
             float age = Time.time - bornAt;
-            if (age < 0.8f)
-            {
-                float step = 2.6f * Time.deltaTime;
-                if (!Physics.Raycast(transform.position + Vector3.up, direction, step + 0.4f,
-                    ~0, QueryTriggerInteraction.Ignore)) transform.position += direction * step;
-            }
+            float t = Mathf.Clamp01(age / Mathf.Max(.01f, ability.secondActivationDelay * .9f));
+            transform.position = Vector3.Lerp(start, destination, t * (2 - t));
             if (!fired && age >= 0.28f)
             {
                 fired = true;

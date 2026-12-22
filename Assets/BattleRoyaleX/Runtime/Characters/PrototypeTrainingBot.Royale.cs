@@ -92,13 +92,14 @@ namespace BattleRoyaleX
             else if (ranged && distance < desired * .66f) Move(side * .45f - forward);
             else Move(side * (ranged ? .58f : .28f));
             if (Time.time < nextActionAt || runtime.Motor.IsDashing) return;
-            if (!skills.IsActionBusy) runtime.Motor.FaceDirection(forward);
+            if (!skills.IsActionBusy && !skills.IsComboInProgress) runtime.Motor.FaceDirection(forward);
 
             bool Cast(AbilitySlot slot)
             {
                 if (slot != AbilitySlot.BasicAttack && !skills.CanRecast(slot) &&
                     skills.GetCooldownRemaining(slot) > 0f) return false;
-                if (!skills.TryUseAimed(slot, forward, target.transform.position)) return false;
+                if (slot == AbilitySlot.BasicAttack ? !skills.TryUse(slot) :
+                    !skills.TryUseAimed(slot, forward, target.transform.position)) return false;
                 CurrentIntent = Intent.Attack;
                 RoyaleActions++;
                 nextActionAt = Time.time + .15f;

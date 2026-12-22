@@ -59,8 +59,8 @@ MonoBehaviour:
   pullStrength: 5
   fieldRadius: 3
   fieldDuration: 3
-  secondActivationDelay: 0.12
-  secondActivationWindow: 2.5
+  secondActivationDelay: 0.4
+  secondActivationWindow: 4
   projectileCount: 1
   spreadAngle: 8
   comboSuccessCooldown: 28

@@ -12,6 +12,7 @@ namespace BattleRoyaleX
 
         void Awake()
         {
+            itemPool.RemoveAll(x => !x || WorldPickup.IsPotion(x));
             // Existing generated scenes may carry the old 35-second serialized value.
             // Keep prototype drops visible quickly without making custom shorter values slower.
             firstDropDelay = Mathf.Min(firstDropDelay, 12f);

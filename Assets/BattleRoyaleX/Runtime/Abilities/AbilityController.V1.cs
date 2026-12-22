@@ -50,9 +50,9 @@ namespace BattleRoyaleX
                         (ability.pursueTarget ? ability.pursuitStopDistance : 0f);
                 }
             }
-            if (!manual && ability.abilityId != "Archer_S1_B")
+            if (!manual)
             {
-                CharacterRuntime target = FindNearestVisibleTarget(ability.range);
+                CharacterRuntime target = AssistTarget(ability);
                 if (target != null)
                 {
                     if (AbilityAimSolution.IsGroundTarget(ability)) return AbilityAimSolution.ClampGroundPoint(transform.position, target.transform.position, ability);
@@ -172,14 +172,23 @@ namespace BattleRoyaleX
             go.AddComponent<ArcherArrowRain>().Configure(runtime, ability);
         }
 
+        CharacterRuntime AssistTarget(AbilityDefinition skill)
+        {
+            if (!skill || AbilityAimSolution.IsSelfCentered(skill) && skill.behavior != AbilityBehavior.CloneTeleport)
+                return null;
+            if (skill.behavior == AbilityBehavior.CloneTeleport && GetComponent<CloneTeleportController>()?.Ability == skill)
+                return null;
+            float range = AbilityAimSolution.IsMovement(skill) ? skill.movementDistance : skill.range;
+            if (skill.behavior == AbilityBehavior.CloneTeleport) range = skill.movementDistance;
+            if (skill.pursueTarget) range = skill.pursuitAcquireRange;
+            if (skill.behavior == AbilityBehavior.HuntSequence || skill.behavior == AbilityBehavior.ExecutionStrike)
+                range = skill.huntAcquireRange;
+            return range > 0 ? FindNearestVisibleTarget(range) : null;
+        }
+
         internal Vector3 AssistedDirection(AbilityDefinition skill, Vector3 fallback)
         {
-            if (!skill || skill.abilityId=="Archer_S1_B" || AbilityAimSolution.IsSelfCentered(skill)) return fallback;
-            float range = Mathf.Max(skill.range,skill.pursuitAcquireRange);
-            if (skill.slot!=AbilitySlot.BasicAttack) range=Mathf.Max(range,skill.movementDistance);
-            if (skill.behavior==AbilityBehavior.HuntSequence || skill.behavior==AbilityBehavior.ExecutionStrike)
-                range=skill.huntAcquireRange;
-            var target=FindNearestVisibleTarget(range+.35f);
+            var target = AssistTarget(skill);
             if (!target) return fallback;
             var delta=target.transform.position-transform.position;
             delta.y=0;
@@ -194,12 +203,12 @@ namespace BattleRoyaleX
             {
                 if (candidate == null || candidate == runtime || candidate.Health == null || candidate.Health.IsDead ||
                     candidate.TeamId == runtime.TeamId || candidate.TeamId == TeamId.Neutral ||
-                    candidate.Abilities.IsExecutionHidden || SmokeField.BlocksSight(transform.position, candidate.transform.position)) continue;
+                    candidate.Abilities.IsExecutionHidden || ArcaneDemoObject.Conceals(transform.position, candidate.transform.position) || SmokeField.BlocksSight(transform.position, candidate.transform.position)) continue;
                 Vector3 offset = candidate.transform.position - transform.position;
                 offset.y = 0f;
                 float distance = offset.sqrMagnitude;
-                if (distance >= bestDistance) continue;
-                if (!runtime.Elements.Ranged && Physics.Raycast(transform.position + Vector3.up*.4f, offset.normalized,
+                if (distance > bestDistance) continue;
+                if (Physics.Raycast(transform.position + Vector3.up*.4f, offset.normalized,
                     out var wall, Mathf.Sqrt(distance), ~0, QueryTriggerInteraction.Ignore) &&
                     !wall.collider.GetComponentInParent<CharacterRuntime>()) continue;
                 bestDistance = distance;

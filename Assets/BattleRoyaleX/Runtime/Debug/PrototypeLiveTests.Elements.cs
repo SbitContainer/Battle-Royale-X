@@ -3,6 +3,7 @@ using System.Collections;
 using System.IO;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace BattleRoyaleX
 {
@@ -52,11 +53,14 @@ namespace BattleRoyaleX
             a.Defense.ResolveIncoming(packet,out float damage);
             Check(gear && baseBonus && partialBonus && w.Elements.FullAttack && w.Elements.FullDefense &&
                 Mathf.Approximately(damage,18),"BR020 inventário real, bônus de 20/50/80% e conjuntos independentes");
+            Use(a,7,Element.Nature);
             Use(a,7,Element.Fire);
+            Check(Mathf.Approximately(a.Elements.Resistance(Element.Fire), .35f) &&
+                Mathf.Approximately(a.Elements.Resistance(Element.Nature), .08f), "BR022 troca de armadura sem empilhar");
             Use(a,0,Element.Fire);
             a.Defense.ResolveIncoming(packet,out float reduced);
-            Check(Mathf.Abs(reduced-11.7f)<.01f && Mathf.Approximately(a.Elements.Resistance(Element.Nature),.08f),
-                "BR020 armadura + defesa reduz 35% no elemento e 8% nos demais sem duplicar dano");
+            Check(Mathf.Abs(reduced-6.3f)<.01f && Mathf.Approximately(a.Elements.Resistance(Element.Nature),.08f),
+                "BR020 armadura + defesa reduz 65% no elemento e 8% nos demais sem duplicar dano");
             yield return null;
             Check(w.GetComponentsInChildren<LineRenderer>().Count(l=>l.name=="Corona" && l.enabled)==6,
                 "BR020 duas auras e quatro arcos ativos");
@@ -128,8 +132,142 @@ namespace BattleRoyaleX
             yield return new WaitForSeconds(.12f);
             Check(!hit1 && !hit2 && GameObject.Find("Choque elemental"),"BR020 projéteis desaparecem e onda de choque permanece");
             CaptureArena015("br-choque",new Vector3(0,8,-6),Vector3.up,48);
+            yield return TestCombat022(game, controls);
             yield return CaptureRoyale020(game);
             controls.enabled=true;
+        }
+
+        IEnumerator TestCombat022(RoyaleMatch game, PrototypeMobileTouchControls controls)
+        {
+            stage = "BR022 combate, ecos e recuperação";
+            game.Enter(1);
+            yield return new WaitForSeconds(1.5f);
+            var w = game.Actor(0);
+            var assassin = game.Actor(1);
+            var mage = game.Actor(2);
+            var bow = game.Actor(3);
+            var weapon = FindObjectsByType<WorldPickup>().First(p => p.item.kind == ItemKind.Weapon);
+            var element = weapon.item.element;
+            Vector3 at = weapon.transform.position;
+            controls.enabled = true;
+            w.Motor.Teleport(new Vector3(at.x, 1f, at.z));
+            Physics.SyncTransforms();
+            yield return new WaitForSeconds(.25f);
+            var slot = controls.GetComponentsInChildren<RectTransform>(true).First(r => r.name == "Item_1");
+            var button = slot.GetComponentInChildren<UnityEngine.UI.Text>();
+            bool inBag = button && button.text.Contains("EQUIPAR") && w.Elements.Weapon == Element.None;
+            var tap = new PointerEventData(EventSystem.current) { pointerId = 230 };
+            ExecuteEvents.Execute(slot.gameObject, tap, ExecuteEvents.pointerDownHandler);
+            yield return null;
+            Check(inBag && w.Elements.Weapon == element && w.Inventory.Slots.Count == 0 &&
+                new DamagePacket(w, w.Definition.basicAttack, Vector3.forward).element == element,
+                "BR022 coleta no mapa, botão EQUIPAR e elemento no ataque real");
+            for (int j = 0; j < w.Inventory.Capacity; ++j) w.Inventory.TryAdd(Item("Smoke"));
+            var armor = FindObjectsByType<WorldPickup>().First(p => p.item.kind == ItemKind.Armor);
+            var defense = armor.item.element;
+            at = armor.transform.position;
+            w.Motor.Teleport(new Vector3(at.x, 1f, at.z));
+            Physics.SyncTransforms();
+            yield return new WaitForSeconds(.25f);
+            var nearby = controls.GetComponentsInChildren<RectTransform>(true).First(r => r.name == "Pickup");
+            ExecuteEvents.Execute(nearby.gameObject, tap, ExecuteEvents.pointerDownHandler);
+            Check(w.Elements.Armor == defense && w.Inventory.Slots.Count == w.Inventory.Capacity &&
+                w.Inventory.Slots.All(i => i.kind == ItemKind.Tactical), "BR022 equipar com mochila cheia preserva os itens");
+            controls.enabled = false;
+            game.Enter(1);
+            yield return new WaitForSeconds(1.5f);
+            Vector3 Stats(CharacterRuntime hero)
+            {
+                var basic = hero.Definition.basicAttack;
+                var hit = new DamagePacket(hero, basic, Vector3.forward);
+                return new Vector3(hero.Definition.moveSpeed * hero.Modifiers.moveSpeedMultiplier *
+                    hero.MovementSpeedBonus * hero.MovementSlowMultiplier, hit.damage * (1 + hit.elementBonus),
+                    hero.Abilities.BasicAttackSpeed / Mathf.Max(.01f, basic.startup + basic.activeTime + basic.recovery));
+            }
+            for (int i = 0; i < 4; ++i)
+            {
+                var hero = game.Actor(i);
+                game.TakeControl((CharacterClass)((i + 1) % 4));
+                var stats = Stats(hero);
+                bool bot = hero.GetComponent<PrototypeTrainingBot>().enabled;
+                game.TakeControl(hero.Definition.characterClass);
+                Check(bot && !hero.GetComponent<PrototypeTrainingBot>().enabled && stats == Stats(hero),
+                    "BR022 mesmos parâmetros de corrida, dano e cadência ao trocar bot por jogador em " + hero.Definition.characterClass);
+            }
+            game.TakeControl(CharacterClass.Warrior);
+            Check(Near(AbilityController.ArcherPrecision(5), 1) && Near(AbilityController.ArcherPrecision(10), .8f) &&
+                Near(AbilityController.ArcherPrecision(15), .6f), "BR022 precisão assistida de 100/80/60% por distância");
+            bow.Motor.Teleport(new Vector3(-7.5f, 1, 0));
+            mage.Motor.Teleport(new Vector3(7.5f, 1, 0));
+            Physics.SyncTransforms();
+            events.Clear();
+            for (int i = 0; i < 5; ++i)
+            {
+                bow.Abilities.TryUse(AbilitySlot.BasicAttack);
+                yield return new WaitForSeconds(.65f);
+            }
+            var shots = events.Where(e => e.source == bow && e.ability == bow.Definition.basicAttack &&
+                e.kind == CombatEventKind.AbilityAttack && e.phase == AbilityPhase.Active).ToList();
+            Check(shots.Count == 5 && shots.Count(e => Vector3.Dot(e.direction.normalized, Vector3.right) > .9999f) == 3,
+                "BR022 a 15 m três de cinco flechas saem na direção exata");
+            mage.Health.RestoreFull();
+            bow.Motor.Teleport(new Vector3(0,1,-25));
+            mage.Motor.Teleport(new Vector3(0,1,25));
+            w.Motor.Teleport(Vector3.up);
+            w.Motor.SetMoveInput(Vector2.down);
+            w.Abilities.TryUse(AbilitySlot.BasicAttack);
+            w.Motor.SetMoveInput(Vector2.right);
+            yield return new WaitForSeconds(.19f);
+            Check(Vector3.Dot(w.Motor.Facing, Vector3.right) > .99f, "BR022 básico lê mudança do analógico ao soltar o golpe sem alvo");
+            w.Motor.StopMovementImmediately();
+            w.Motor.Teleport(new Vector3(0,1,14));
+            yield return new WaitForSeconds(.65f);
+            mage.Motor.Teleport(new Vector3(-3.5f,1,0));
+            bow.Motor.Teleport(new Vector3(3.5f,1,0));
+            Physics.SyncTransforms();
+            events.Clear();
+            mage.Abilities.TryUse(AbilitySlot.BasicAttack);
+            bow.Abilities.TryUse(AbilitySlot.BasicAttack);
+            yield return new WaitForSeconds(.6f);
+            var clash = events.Where(e => e.kind == CombatEventKind.Clash).ToArray();
+            Check(clash.Length == 1 && Mathf.Abs(clash[0].position.x) < .4f &&
+                Near(mage.Health.CurrentHealth,mage.Health.MaxHealth) && Near(bow.Health.CurrentHealth,bow.Health.MaxHealth),
+                "BR022 orbe e flecha simultâneos colidem no meio sem favorecer um lado");
+            bow.Motor.Teleport(new Vector3(12,1,0));
+            mage.Motor.Teleport(Vector3.up);
+            mage.Abilities.EquipVariation(Ability("Mage_S2_B"));
+            mage.Abilities.TryUse(AbilitySlot.Skill2, Vector3.right);
+            yield return new WaitForSeconds(.77f);
+            var echoes = mage.GetComponent<CloneTeleportController>();
+            bool arrived = echoes && echoes.Remaining == 3 && echoes.CanTeleport &&
+                Vector3.Distance(echoes.Select(Vector3.right).transform.position, Vector3.up) > 4;
+            Check(arrived, "BR022 ecos alcançam os destinos a mais de quatro metros");
+            mage.Motor.Teleport(new Vector3(-2,1,0));
+            w.Motor.Teleport(Vector3.up);
+            assassin.Motor.Teleport(new Vector3(3,1,0));
+            Physics.SyncTransforms();
+            var hp = w.Health.CurrentHealth;
+            var pathHp = assassin.Health.CurrentHealth;
+            bool cast = mage.Abilities.TryUse(AbilitySlot.Skill2, Vector3.right);
+            Check(cast && Near(hp-w.Health.CurrentHealth,16) && Near(pathHp-assassin.Health.CurrentHealth,5),
+                "BR022 centro original recebe 16 uma vez e caminho recebe 5");
+            yield return new WaitForSeconds(.07f);
+            CaptureArena015("br-ecos",new Vector3(1,8,-11),Vector3.up * 1.8f,52);
+            yield return new WaitForSeconds(.2f);
+            hp = w.Health.CurrentHealth;
+            Check(mage.Abilities.TryUse(AbilitySlot.Skill2, Vector3.left) && Near(hp-w.Health.CurrentHealth,16),
+                "BR022 segundo salto volta a atingir o centro inicial");
+            mage.Abilities.EquipVariation(mage.Definition.GetVariant(AbilitySlot.Skill2, 0));
+            yield return null;
+            Check(echoes.Remaining == 0, "BR022 substituir a habilidade cancela os ecos restantes");
+            w.Health.RestoreFull();
+            w.Health.ApplyDamage(48f);
+            yield return new WaitForSeconds(4.9f);
+            Check(Near(w.Health.MaxHealth-w.Health.CurrentHealth,48), "BR022 vida permanece estável até cinco segundos");
+            yield return new WaitForSeconds(3.1f);
+            Check(Near(w.Health.MaxHealth-w.Health.CurrentHealth,24,1), "BR022 recupera metade da vida perdida em três segundos de cura");
+            yield return new WaitForSeconds(3.1f);
+            Check(Near(w.Health.CurrentHealth,w.Health.MaxHealth), "BR022 recupera toda a vida após cinco mais seis segundos");
         }
 
         IEnumerator CaptureRoyale020(RoyaleMatch game)

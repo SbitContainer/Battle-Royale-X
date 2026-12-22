@@ -1,4 +1,4 @@
-# Matriz ao vivo — 22/12/2026 18:38:35
+# Matriz ao vivo — 22/12/2026 20:52:41
 
 Testes no Play Mode, com comandos às APIs reais e colisões da Unity. Não substituem avaliação humana de diversão.
 
@@ -32,7 +32,7 @@ Testes no Play Mode, com comandos às APIs reais e colisões da Unity. Não subs
 - PASSOU: Contra-ataque do Guerreiro exige básico e adiciona 6 de dano uma vez
 - PASSOU: Arremesso de escudo causa o dano configurado uma vez
 - PASSOU: Travessia não causa friendly fire
-- PASSOU: Travessia fora do trajeto não acerta
+- PASSOU: Travessia manual fora do trajeto não acerta
 - PASSOU: Parede bloqueia dash e dano além dela
 - PASSOU: Ultimate de explosão ativa sem buff legado de dano
 - PASSOU: Buff expira e todos os modificadores voltam a 1.0
@@ -53,8 +53,8 @@ Testes no Play Mode, com comandos às APIs reais e colisões da Unity. Não subs
 - PASSOU: Usar runa coletada muda a habilidade de movimento exibida e consome o item
 - PASSOU: Troca de runa aguarda e pode ser interrompida por dano
 - PASSOU: Runa só é consumida ao concluir troca de cerca de 0.8 s
-- PASSOU: Coleta real de poção por colisão entra no inventário
-- PASSOU: Poção do chão inicia cura progressiva e é consumida
+- PASSOU: BR022 sem poções no chão
+- PASSOU: BR022 coleta automática por proximidade
 - PASSOU: Repulsão desloca o adversário
 - PASSOU: Barreira bloqueia movimento e expira
 - PASSOU: Granada cria nuvem de fumaça suave com volume legível
@@ -304,15 +304,18 @@ Testes no Play Mode, com comandos às APIs reais e colisões da Unity. Não subs
 - PASSOU: BUG011 clones produzem pixels visíveis na câmera, não apenas objetos existentes
 - PASSOU: BUG011 ataque básico não fica bloqueado pela escolha de clone
 - PASSOU: BUG011 outra skill executa pelo botão enquanto a escolha de clone continua disponível
-- PASSOU: BUG011 segundo toque arrastado escolhe o clone e encerra a janela sem travar
+- PASSOU: BR022 segundo toque arrastado consome apenas o clone escolhido
+- PASSOU: BR022 salto independente, ecos restantes 1
+- PASSOU: BR022 salto independente, ecos restantes 0
 - PASSOU: BUG011 expirar sem escolher clone limpa ecos e permite outro ataque
 - PASSOU: BUG011 trocar classe cancela escolha de clone e não deixa ação presa
+- PASSOU: BR022 Flecha Pesada sai com toque curto no botão
 - PASSOU: Blink atravessa o inimigo com dano e deixa alma visual atrasada
 - PASSOU: Pulso de Repulsão causa dano, empurra radialmente e aplica lentidão
 - PASSOU: Convergência combina projétil lento e rápido e aplica cooldown de sucesso
 - PASSOU: Convergência emite onda visual com raio real e sem colisores adicionais
 - PASSOU: Armadilha Gravitacional puxa sem retirar movimento ou skills
-- PASSOU: Arqueiro: básico mais leve e Flecha Pesada fina, rápida e de longa distância
+- PASSOU: Arqueiro: básico mais leve e Flecha Pesada larga, rápida e de longa distância
 - PASSOU: Arqueiro: armadilha, gancho, chuva e Sobrecarga usam os parâmetros especificados
 - PASSOU: Ataque básico do Arqueiro aponta para o inimigo dentro do alcance mesmo se estava virado para trás
 - PASSOU: Flecha Pesada ganha dano com a distância real percorrida
@@ -446,7 +449,8 @@ Testes no Play Mode, com comandos às APIs reais e colisões da Unity. Não subs
 - PASSOU: BR020 equipamentos, runas elementais e moitas
 - PASSOU: BR020 coleta conserva elemento e reposição no mesmo ponto apenas a partir de 60 s
 - PASSOU: BR020 inventário real, bônus de 20/50/80% e conjuntos independentes
-- PASSOU: BR020 armadura + defesa reduz 35% no elemento e 8% nos demais sem duplicar dano
+- PASSOU: BR022 troca de armadura sem empilhar
+- PASSOU: BR020 armadura + defesa reduz 65% no elemento e 8% nos demais sem duplicar dano
 - PASSOU: BR020 duas auras e quatro arcos ativos
 - PASSOU: BR020 teleporte, caminhada e avanço respeitam cobertura e a passada para junto à parede
 - PASSOU: BR020 parede prismática bloqueia deslocamento
@@ -456,7 +460,24 @@ Testes no Play Mode, com comandos às APIs reais e colisões da Unity. Não subs
 - PASSOU: BR020 Guarda recebe cor da runa defensiva de gelo
 - PASSOU: BR020 choque único afeta terceiro próximo, preserva Guarda e alvo distante
 - PASSOU: BR020 projéteis desaparecem e onda de choque permanece
+- PASSOU: BR022 coleta no mapa, botão EQUIPAR e elemento no ataque real
+- PASSOU: BR022 equipar com mochila cheia preserva os itens
+- PASSOU: BR022 mesmos parâmetros de corrida, dano e cadência ao trocar bot por jogador em Warrior
+- PASSOU: BR022 mesmos parâmetros de corrida, dano e cadência ao trocar bot por jogador em Assassin
+- PASSOU: BR022 mesmos parâmetros de corrida, dano e cadência ao trocar bot por jogador em Mage
+- PASSOU: BR022 mesmos parâmetros de corrida, dano e cadência ao trocar bot por jogador em Marksman
+- PASSOU: BR022 precisão assistida de 100/80/60% por distância
+- PASSOU: BR022 a 15 m três de cinco flechas saem na direção exata
+- PASSOU: BR022 básico lê mudança do analógico ao soltar o golpe sem alvo
+- PASSOU: BR022 orbe e flecha simultâneos colidem no meio sem favorecer um lado
+- PASSOU: BR022 ecos alcançam os destinos a mais de quatro metros
+- PASSOU: BR022 centro original recebe 16 uma vez e caminho recebe 5
+- PASSOU: BR022 segundo salto volta a atingir o centro inicial
+- PASSOU: BR022 substituir a habilidade cancela os ecos restantes
+- PASSOU: BR022 vida permanece estável até cinco segundos
+- PASSOU: BR022 recupera metade da vida perdida em três segundos de cura
+- PASSOU: BR022 recupera toda a vida após cinco mais seis segundos
 - PASSOU: BR020 choque em combate entre habilidades disparadas pelos personagens
 - PASSOU: Nenhum erro ou exceção durante a execução
 
-Resultado: 456 passaram; 0 falharam.
+Resultado: 477 passaram; 0 falharam.

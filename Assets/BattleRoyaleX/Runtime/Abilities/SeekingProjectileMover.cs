@@ -42,7 +42,7 @@ namespace BattleRoyaleX
         {
             if (!owner || Time.time >= expiresAt) { Destroy(gameObject); return; }
             if (turnRate > 0 && (target == null || target.Health == null || target.Health.IsDead ||
-                target.Abilities.IsExecutionHidden || ArcaneDemoObject.Conceals(owner.transform.position, target.transform.position)))
+                target.Abilities.IsExecutionHidden || SmokeField.BlocksSight(owner.transform.position, target.transform.position) || ArcaneDemoObject.Conceals(owner.transform.position, target.transform.position)))
                 target = FindTarget();
             Vector3 forward = transform.forward;
             if (target != null)
@@ -70,7 +70,11 @@ namespace BattleRoyaleX
             {
                 if (candidate == null || candidate == owner || candidate.Health == null || candidate.Health.IsDead ||
                     owner == null || candidate.TeamId == owner.TeamId || candidate.TeamId == TeamId.Neutral || candidate.Abilities.IsExecutionHidden) continue;
-                if (ArcaneDemoObject.Conceals(owner.transform.position, candidate.transform.position)) continue;
+                if (ArcaneDemoObject.Conceals(owner.transform.position, candidate.transform.position) ||
+                    SmokeField.BlocksSight(owner.transform.position, candidate.transform.position)) continue;
+                Vector3 offset = candidate.transform.position - owner.transform.position;
+                offset.y = 0;
+                if (offset.sqrMagnitude > maxTargetRange * maxTargetRange) continue;
                 float distance = (candidate.transform.position - transform.position).sqrMagnitude;
                 Vector3 direction = candidate.transform.position - transform.position; direction.y = 0f;
                 if (distance >= bestDistance || distance > maxTargetRange * maxTargetRange) continue;

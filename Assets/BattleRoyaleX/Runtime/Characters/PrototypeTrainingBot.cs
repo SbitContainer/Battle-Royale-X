@@ -234,7 +234,7 @@ namespace BattleRoyaleX
             if (trainingMode != TrainingMode.StationaryAttack || Time.time < nextActionAt || runtime.Motor.IsDashing) return;
             AbilityDefinition basic = runtime.Abilities.GetEquipped(AbilitySlot.BasicAttack);
             if (basic == null || distance > basic.range - 0.05f) return;
-            if (runtime.Abilities.TryUse(AbilitySlot.BasicAttack, toward)) nextActionAt = Time.time + 0.08f;
+            if (runtime.Abilities.TryUse(AbilitySlot.BasicAttack)) nextActionAt = Time.time + 0.08f;
         }
 
         bool ThreatIntersectsSelf()

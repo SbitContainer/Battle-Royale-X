@@ -88,7 +88,7 @@ namespace BattleRoyaleX
             ResetPair(10f); lab.EquipVariation(AbilitySlot.Skill2, 1);
             Vector3 cloneOrigin = a.transform.position;
             bool clonesUsed = a.Abilities.TryUse(AbilitySlot.Skill2, Vector3.left);
-            yield return new WaitForSeconds(0.25f);
+            yield return new WaitForSeconds(0.55f);
             int cloneCount = FindObjectsByType<OwnedAbilityEffect>().Count(e => e.Owner == a && e.name.StartsWith("ArcaneClone_"));
             Check(FindObjectsByType<ArcaneProjectionResources>().Count() == 3 &&
                 FindObjectsByType<ArcaneProjectionResources>().All(c => c.GetComponentInChildren<Hitbox>() == null &&
@@ -161,8 +161,8 @@ namespace BattleRoyaleX
             AbilityDefinition overload = lab.archerDefinition.GetVariant(AbilitySlot.Ultimate, 1);
             AbilityDefinition rain = lab.archerDefinition.GetVariant(AbilitySlot.Ultimate, 2);
             Check(Near(bowBasic.damage, 9f) && Near(bowBasic.range, 15f) &&
-                heavyArrow.width < 0.3f && heavyArrow.projectileSpeed >= 60f && heavyArrow.range >= 20f,
-                "Arqueiro: básico mais leve e Flecha Pesada fina, rápida e de longa distância");
+                heavyArrow.width >= 1.8f && heavyArrow.projectileSpeed >= 60f && heavyArrow.range >= 20f,
+                "Arqueiro: básico mais leve e Flecha Pesada larga, rápida e de longa distância");
             Check(trap.behavior == AbilityBehavior.PullTrap && grapple.behavior == AbilityBehavior.Grapple &&
                 rain.behavior == AbilityBehavior.ArrowRain && Near(overload.buffDuration, 4f) &&
                 Near(overload.moveSpeedMultiplier, 1.3f) && Near(overload.movementCooldownMultiplier, 0.7f),

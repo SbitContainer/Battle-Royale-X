@@ -66,6 +66,8 @@ namespace BattleRoyaleX
         public void Initialize(CharacterDefinition definition)
         {
             ResetTransientState();
+            arrowDeviation = 0;
+            missSign = 1;
             equipped[AbilitySlot.BasicAttack] = definition.basicAttack;
             equipped[AbilitySlot.Skill1] = definition.GetVariant(AbilitySlot.Skill1, 0);
             equipped[AbilitySlot.Skill2] = definition.GetVariant(AbilitySlot.Skill2, 0);
@@ -90,29 +92,16 @@ namespace BattleRoyaleX
                 return TryBorrowedRecast(worldDirection, hasDirection);
             if (ability.behavior == AbilityBehavior.WarriorSkillCapture && HasCapturedSkill)
                 return TryCastCapturedSkill(worldDirection, hasDirection, groundPoint);
+            if (slot == AbilitySlot.BasicAttack && (actionBusy || runtime.Motor.IsDashing || runtime.State.BasicAttackLocked ||
+                comboInProgress && (comboQueued || Time.time < comboQueueOpensAt || Time.time > comboQueueClosesAt))) return false;
+            bool automatic = !hasDirection;
             CharacterRuntime assistedTarget = null;
-            if (!hasDirection && (runtime.Definition.characterClass == CharacterClass.Archer ||
-                runtime.Definition.characterClass == CharacterClass.Mage) && ability.abilityId != "Archer_S1_B")
+            if (automatic)
             {
-                CharacterRuntime nearest = FindNearestVisibleTarget(ability.range);
-                if (nearest != null)
-                {
-                    assistedTarget = nearest;
-                    worldDirection = nearest.transform.position - transform.position;
-                    worldDirection.y = 0f;
-                    hasDirection = worldDirection.sqrMagnitude > 0.001f;
-                }
-            }
-            // Archer basic attacks always lock onto the nearest valid enemy inside their own range.
-            if (ability.abilityId == "Archer_Basic")
-            {
-                CharacterRuntime nearest = FindNearestVisibleTarget(ability.range);
-                if (nearest != null)
-                {
-                    worldDirection = nearest.transform.position - transform.position;
-                    worldDirection.y = 0f;
-                    hasDirection = true;
-                }
+                assistedTarget = AssistTarget(ability);
+                worldDirection = assistedTarget ? assistedTarget.transform.position - transform.position : runtime.Motor.InputDirection;
+                worldDirection.y = 0f;
+                hasDirection = worldDirection.sqrMagnitude > .001f;
             }
             if (ability.requiresSurfacePoint)
             {
@@ -135,7 +124,7 @@ namespace BattleRoyaleX
             if (TryUseV1SecondActivation(ability, worldDirection, hasDirection)) return true;
 
             if (slot == AbilitySlot.BasicAttack && ability.behavior == AbilityBehavior.MeleeAttack && ability.comboSteps > 1)
-                return TryUseBasicCombo(ability, worldDirection, hasDirection);
+                return TryUseBasicCombo(ability, worldDirection, hasDirection, automatic);
 
             bool isBasic = slot == AbilitySlot.BasicAttack;
             if (!isBasic && actionBusy && currentAction != null && currentAction.slot == AbilitySlot.BasicAttack)
@@ -193,16 +182,18 @@ namespace BattleRoyaleX
             CombatEvents.Raise(new CombatEventData(AbilityEventFor(ability), transform.position, runtime, runtime,
                 ability.behavior == AbilityBehavior.UltimateBuff || ability.behavior == AbilityBehavior.TimedBuff ? ability.buffDuration : 0f,
                 ability, AbilityPhase.Startup, id, runtime.Motor.Facing));
-            StartCoroutine(Execute(ability, id, pursuitTarget));
+            StartCoroutine(Execute(ability, id, pursuitTarget, automatic));
             return true;
         }
 
-        bool TryUseBasicCombo(AbilityDefinition ability, Vector3 worldDirection, bool hasDirection)
+        bool followComboInput, followQueuedInput;
+        bool TryUseBasicCombo(AbilityDefinition ability, Vector3 worldDirection, bool hasDirection, bool automatic)
         {
             if (runtime.State.BasicAttackLocked || actionBusy || runtime.Motor.IsDashing) return false;
             if (comboInProgress)
             {
                 if (Time.time < comboQueueOpensAt || Time.time > comboQueueClosesAt || comboQueued) return false;
+                followQueuedInput = automatic;
                 queuedFacing = hasDirection ? worldDirection : AssistedDirection(ability,runtime.Motor.Facing);
                 comboQueued = true;
                 return true;
@@ -212,6 +203,7 @@ namespace BattleRoyaleX
             runtime.Motor.FaceDirection(worldDirection);
             runtime.Defense.Deactivate();
             comboCounterBonus = ConsumeCounterBonus();
+            followComboInput = automatic;
             comboRoutine = StartCoroutine(ExecuteBasicCombo(ability));
             return true;
         }
@@ -222,6 +214,7 @@ namespace BattleRoyaleX
             int comboId = ++actionSerial;
             for (int step = 1; step <= ability.comboSteps; step++)
             {
+                if (step > 1) followComboInput = followQueuedInput;
                 comboQueued = false;
                 CharacterVisualAnimator visuals = GetComponentInChildren<CharacterVisualAnimator>();
                 if (visuals != null) visuals.PlayBasicStep(step);
@@ -230,6 +223,7 @@ namespace BattleRoyaleX
                 float startup = ComboStartup(ability, step) / BasicAttackSpeed;
                 if (startup > 0f) yield return new WaitForSeconds(startup);
                 if (runtime.Health.IsDead || runtime.State.IsStaggered || comboId != actionSerial) break;
+                if (followComboInput) runtime.Motor.FaceDirection(AssistedDirection(ability, runtime.Motor.InputDirection));
                 CombatEvents.Raise(new CombatEventData(CombatEventKind.AbilityAttack, transform.position, runtime, runtime,
                     step, ability, AbilityPhase.Active, comboId, runtime.Motor.Facing));
                 SpawnMeleeHitbox(ability, ComboDamageMultiplier(ability, step), step == ability.comboSteps ? 1.08f : 1f,
@@ -405,11 +399,37 @@ namespace BattleRoyaleX
                 behavior == AbilityBehavior.OrbitingDaggers;
         }
 
-        IEnumerator Execute(AbilityDefinition ability, int id, CharacterRuntime pursuitTarget)
+        float arrowDeviation;
+        int missSign = 1;
+        internal static float ArcherPrecision(float distance) =>
+            Mathf.Lerp(1f, .6f, Mathf.InverseLerp(5f, 15f, distance));
+
+        // Count only arrows actually fired. Holding the button cannot reroll the shot every frame.
+        void AimAtRelease(AbilityDefinition ability)
+        {
+            var target = AssistTarget(ability);
+            var delta = target ? target.transform.position - transform.position : runtime.Motor.InputDirection;
+            delta.y = 0f;
+            if (target && ability.abilityId == "Archer_Basic" && Time.time >= archerOverloadUntil)
+            {
+                float distance = delta.magnitude;
+                arrowDeviation += 1f - ArcherPrecision(distance);
+                if (arrowDeviation >= .99999f)
+                {
+                    arrowDeviation = Mathf.Max(0, arrowDeviation - 1f);
+                    delta += Vector3.Cross(Vector3.up, delta.normalized) * (missSign * 1.45f);
+                    missSign *= -1;
+                }
+            }
+            runtime.Motor.FaceDirection(delta);
+        }
+
+        IEnumerator Execute(AbilityDefinition ability, int id, CharacterRuntime pursuitTarget, bool automatic = false)
         {
             float speed = ability.slot == AbilitySlot.BasicAttack ? BasicAttackSpeed : 1f;
             if (ability.startup > 0f) yield return new WaitForSeconds(ability.startup / speed);
             if (!ActionStillValid(id)) { FinishAction(id); yield break; }
+            if (automatic && !AbilityAimSolution.IsGroundTarget(ability) && !pursuitTarget) AimAtRelease(ability);
             CombatEvents.Raise(new CombatEventData(AbilityEventFor(ability), transform.position, runtime, runtime,
                 ability.behavior == AbilityBehavior.UltimateBuff || ability.behavior == AbilityBehavior.TimedBuff ? ability.buffDuration : 0f,
                 ability, AbilityPhase.Active, id, runtime.Motor.Facing));
@@ -550,7 +570,7 @@ namespace BattleRoyaleX
                 delta.y = 0f;
                 float sqr = delta.sqrMagnitude;
                 if (sqr < 0.01f || sqr > bestDistance || Vector3.Dot(aim, delta.normalized) < 0.15f) continue;
-                if (candidate.Abilities.IsExecutionHidden || SmokeField.BlocksSight(transform.position, candidate.transform.position)) continue;
+                if (candidate.Abilities.IsExecutionHidden || ArcaneDemoObject.Conceals(transform.position, candidate.transform.position) || SmokeField.BlocksSight(transform.position, candidate.transform.position)) continue;
                 best = candidate;
                 bestDistance = sqr;
             }
@@ -719,7 +739,10 @@ namespace BattleRoyaleX
                 bend.Configure(runtime, ability.projectileSpeed, 220f, lifetime, 25f, ability.range);
             }
             if (ability.abilityId == "Archer_S1_B")
+            {
                 go.AddComponent<ArcherDistanceDamage>().Configure(ability.range);
+                ArcaneLightning.Arrow(go, packet.element, ability.width);
+            }
             go.AddComponent<ProjectileInteractionState>();
             go.AddComponent<OwnedAbilityEffect>().Configure(runtime, ability);
             return hitbox;
@@ -838,7 +861,12 @@ namespace BattleRoyaleX
         {
             if (variation == null || variation.slot == AbilitySlot.BasicAttack) return false;
             if (variation.classRestricted && runtime.Definition != null && runtime.Definition.characterClass != variation.requiredClass) return false;
-            if (GetEquipped(variation.slot) != variation) CancelAssassinSlot(variation.slot);
+            if (GetEquipped(variation.slot) != variation)
+            {
+                CancelAssassinSlot(variation.slot);
+                var echoes = GetComponent<CloneTeleportController>();
+                if (echoes && echoes.Ability && echoes.Ability.slot == variation.slot) echoes.Cancel();
+            }
             if (GetEquipped(variation.slot) != variation) ClearWarriorEffects();
             if (variation.slot == AbilitySlot.Ultimate) { EndChargedSequence(AbilityPhase.Cancelled); ClearHunt(); }
             if (variation.behavior == AbilityBehavior.Guard || variation.behavior == AbilityBehavior.Parry ||

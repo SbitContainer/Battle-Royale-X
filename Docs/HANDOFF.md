@@ -1,5 +1,9 @@
 # Continuação do Battle Royale X
 
+## Combate, equipamento e Ecos — BRX-COMBAT-022 (22/12/2026)
+
+[Regras e testes](engenharia/tarefas/BRX-COMBAT-022.md) e [captura dos Ecos](engenharia/evidencias/BRX-COMBAT-022/br-ecos.png). No Royale, passe perto para coletar e toque em EQUIPAR. Defesa de 35% + 30%, cura 5 + 6 s, básicos mais largos, mira por analógico, precisão do Arqueiro por distância e três saltos com raio no centro original. Unity com 477/477 em Play Mode e 48/48 verificações visuais. Android AGUARDANDO_VALIDACAO. O APK 22 publicado é anterior a estas mudanças.
+
 ## APK 22 publicado — BRX-RELEASE-021 (22/12/2026)
 
 **0.9.22-lab, código 22** disponível em ATUALIZAÇÃO e no [GitHub](https://github.com/SbitContainer/Battle-Royale-X/releases/tag/android-lab-22). Inclui o mapa de 270 × 270 m, conjuntos elementais, ajustes na mira e colisões de BRX-ROYALE-020. [Conferência da publicação](engenharia/tarefas/BRX-RELEASE-021.md) e [recibo](engenharia/releases/android-lab-22.json). O canal público oferece 21 → 22. Instalação e avaliação no aparelho AGUARDANDO_VALIDACAO.

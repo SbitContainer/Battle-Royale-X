@@ -18,6 +18,8 @@ namespace BattleRoyaleX
             public Image cooldown;
             public Text label;
             public Text charge;
+            public Image face;
+            public Color defaultColor;
         }
 
         sealed class ItemButtonView
@@ -59,7 +61,6 @@ namespace BattleRoyaleX
         AbilitySlot aimSlot;
         Vector2 aimStart;
         Vector2 aimCurrent;
-        float aimStartedAt;
         int basicPointer = int.MinValue;
         Vector2 basicStart, basicCurrent;
         AbilityDefinition aimingAbility;
@@ -105,6 +106,7 @@ namespace BattleRoyaleX
                 CancelAimVisuals();
             UpdateSafeArea();
             RefreshJoystickTouch();
+            SyncMovement();
             if (castFeedback != null && Time.unscaledTime > feedbackUntil) castFeedback.text = "";
             if (aimPointer != int.MinValue) UpdateWorldAim();
             if (basicPointer != int.MinValue && aimPointer == int.MinValue) RepeatBasicAttack();
@@ -114,8 +116,6 @@ namespace BattleRoyaleX
                 else if (!player.Abilities.IsActionBusy && !player.Motor.IsDashing)
                 { bufferedCast = false; SubmitCast(bufferedSlot, bufferedDirection, bufferedPoint, bufferedManual, false); }
             }
-            if (!menuOpen && !editingLayout && !player.Health.IsDead)
-                player.Motor.SetMoveInput(new Vector2(joystickWorldDirection.x, joystickWorldDirection.z) * joystickMagnitude);
 
             UpdateAbilityButtons();
             UpdateLabControls();
@@ -194,6 +194,8 @@ namespace BattleRoyaleX
             feedbackRoot.anchoredPosition = new Vector2(0f, 280f);
             feedbackRoot.sizeDelta = new Vector2(780f, 55f);
             castFeedback = AddLabel(feedbackRoot, "", 28);
+            castFeedback.resizeTextForBestFit = true;
+            castFeedback.resizeTextMaxSize = 28;
             GameObject preview = new GameObject("WorldAbilityAim");
             preview.transform.SetParent(transform);
             worldAim = preview.AddComponent<MobileAbilityAimPreview>();
@@ -271,7 +273,7 @@ namespace BattleRoyaleX
             AddTrigger(trigger, EventTriggerType.Drag, DragAim);
             AddTrigger(trigger, EventTriggerType.PointerUp, EndAim);
             AddTrigger(trigger, EventTriggerType.Cancel, CancelAim);
-            abilityButtons[slot] = new AbilityButtonView { slot = slot, rect = rect, cooldown = cooldown, label = labelText, charge = charge };
+            abilityButtons[slot] = new AbilityButtonView { slot = slot, rect = rect, cooldown = cooldown, label = labelText, charge = charge, face = rect.GetComponent<Image>(), defaultColor = color };
         }
 
         void CreateItemButton(int slot, Vector2 position)
@@ -293,7 +295,10 @@ namespace BattleRoyaleX
             trigger.triggers = new List<EventTrigger.Entry>();
             AddTrigger(trigger, EventTriggerType.PointerDown, data =>
             {
-                if (player != null && player.Inventory != null) player.Inventory.UseSlot(slot);
+                if (!player || !player.Inventory || slot >= player.Inventory.Slots.Count) return;
+                var selected = player.Inventory.Slots[slot];
+                if (player.Inventory.UseSlot(slot) && selected.element != Element.None && !player.Inventory.IsUsingItem)
+                    ShowCastFeedback("EQUIPADO · " + selected.displayName + " · " + player.Elements.Summary);
             });
             itemButtons.Add(new ItemButtonView { slot = slot, rect = rect, progress = progress, label = label });
         }
@@ -309,7 +314,12 @@ namespace BattleRoyaleX
             trigger.triggers = new List<EventTrigger.Entry>();
             AddTrigger(trigger, EventTriggerType.PointerDown, data =>
             {
-                if (nearbyPickup != null && player != null && nearbyPickup.TryCollect(player)) nearbyPickup = null;
+                if (!nearbyPickup || !player || editingLayout || menuOpen ||
+                    (player.transform.position - nearbyPickup.transform.position).sqrMagnitude > 2.6f * 2.6f) return;
+                bool direct = !nearbyPickup.CanCollect(player);
+                if (!nearbyPickup.TryCollect(player, direct)) return;
+                if (direct) ShowCastFeedback("EQUIPADO · " + nearbyPickup.item.displayName + " · " + player.Elements.Summary);
+                nearbyPickup = null;
             });
             pickupButton.gameObject.SetActive(false);
         }
@@ -395,9 +405,10 @@ namespace BattleRoyaleX
                 delta = local - joystickOrigin;
             }
             float raw = Mathf.Clamp01(delta.magnitude / JoystickRadius);
-            joystickMagnitude = raw <= JoystickDeadZone ? 0f : (raw - JoystickDeadZone) / (1f - JoystickDeadZone);
+            joystickMagnitude = raw <= JoystickDeadZone ? 0f : Mathf.InverseLerp(JoystickDeadZone, .8f, raw);
             joystickScreenDirection = delta.sqrMagnitude > 0.001f ? delta.normalized : Vector2.zero;
             joystickWorldDirection = ScreenVectorToWorld(joystickScreenDirection);
+            SyncMovement();
             joystickKnob.anchoredPosition = Vector2.ClampMagnitude(delta, JoystickRadius);
         }
 
@@ -423,7 +434,6 @@ namespace BattleRoyaleX
             aimingAbility = player.Abilities.GetAimDefinition(slot);
             touchResetVersion = player.Abilities.ResetVersion;
             aimStart = aimCurrent = pointer.position;
-            aimStartedAt = Time.unscaledTime;
             aimLine.gameObject.SetActive(true);
             cancelZone.gameObject.SetActive(true);
             UpdateAimVisual();
@@ -453,27 +463,19 @@ namespace BattleRoyaleX
             Vector2 drag = aimCurrent - aimStart;
             CancelAimVisuals();
             if (cancelled || player == null || player.Abilities == null) return;
-            AbilityDefinition selected = player.Abilities.GetAimDefinition(slot);
             bool manualAim = drag.magnitude >= AimThreshold;
-            if (selected != null && selected.abilityId == "Archer_S1_B" && !manualAim &&
-                Time.unscaledTime - aimStartedAt < 0.18f)
-            { ShowCastFeedback("FLECHA PESADA: SEGURE E ARRASTE PARA MIRAR"); return; }
-            if (!manualAim && (selected == null || selected.abilityId != "Archer_S1_B") && player.Definition != null &&
-                (player.Definition.characterClass == CharacterClass.Archer ||
-                 player.Definition.characterClass == CharacterClass.Mage))
-            {
-                SubmitCast(slot, Vector3.zero, Vector3.zero, false);
-                return;
-            }
-            Vector3 direction = ResolveAimDirection(drag, slot);
-            Vector3 point = player.Abilities.PreviewAimPoint(slot, direction, manualAim, manualAim ? AimFraction(drag) : 1f);
-            if (!manualAim && selected != null && !AbilityAimSolution.IsSelfCentered(selected) &&
-                !selected.reverseMovement && (point - player.transform.position).sqrMagnitude > 0.001f)
-                direction = (point - player.transform.position).normalized;
-            SubmitCast(slot, direction, point, true);
+            Vector3 direction = manualAim ? ResolveAimDirection(drag, slot) : Vector3.zero;
+            Vector3 point = manualAim ? player.Abilities.PreviewAimPoint(slot, direction, true, AimFraction(drag)) : Vector3.zero;
+            SubmitCast(slot, direction, point, manualAim);
         }
 
         float AimFraction(Vector2 drag) => Mathf.Clamp(drag.magnitude / (150f * Screen.height / 1080f), 0.15f, 1f);
+
+        void SyncMovement()
+        {
+            if (!menuOpen && !editingLayout && player && !player.Health.IsDead)
+                player.Motor.SetMoveInput(new Vector2(joystickWorldDirection.x, joystickWorldDirection.z) * joystickMagnitude);
+        }
 
         void RepeatBasicAttack()
         {
@@ -481,9 +483,7 @@ namespace BattleRoyaleX
             Vector2 drag = basicCurrent - basicStart;
             if (drag.magnitude >= AimThreshold)
                 player.Abilities.TryUse(AbilitySlot.BasicAttack, ResolveAimDirection(drag, AbilitySlot.BasicAttack));
-            else if (player.Elements.Ranged) player.Abilities.TryUse(AbilitySlot.BasicAttack);
-            else player.Abilities.TryUse(AbilitySlot.BasicAttack, player.Abilities.AssistedDirection(
-                player.Definition.basicAttack,player.Motor.Facing));
+            else player.Abilities.TryUse(AbilitySlot.BasicAttack);
         }
 
         void ShowCastFeedback(string text)
@@ -561,9 +561,8 @@ namespace BattleRoyaleX
         Vector3 ResolveAimDirection(Vector2 screenDrag, AbilitySlot slot)
         {
             if (screenDrag.magnitude >= AimThreshold) return ScreenVectorToWorld(screenDrag.normalized);
-            var fallback=joystickMagnitude>.15f ? joystickWorldDirection : player.Motor.Facing;
+            var fallback=joystickMagnitude>.001f ? joystickWorldDirection : player.Motor.Facing;
             var skill=player.Abilities.GetAimDefinition(slot);
-            if (player.Elements.Ranged) return fallback;
             return player.Abilities.AssistedDirection(skill,fallback);
         }
 
@@ -599,7 +598,15 @@ namespace BattleRoyaleX
                 view.charge.text = hunt ? "2ª · " + player.Abilities.HuntTimeRemaining.ToString("0.0") + "s" :
                     activeCharges ? "REATIVAR" :
                     remaining > 0f ? remaining.ToString("0.0") + "s" : "";
-                if (ability != null) view.label.text = AbilityLabel(ability, view.slot);
+                if (ability != null)
+                {
+                    var element = player.Elements.Rune(view.slot);
+                    view.face.color = element == Element.None ? view.defaultColor :
+                        Color.Lerp(ElementSet.Tint(element), new Color(.04f, .05f, .12f), .46f);
+                    view.label.text = AbilityLabel(ability, view.slot);
+                    if (activeCharges && ability.behavior == AbilityBehavior.CloneTeleport)
+                        view.label.text += " ×" + player.GetComponent<CloneTeleportController>().Remaining;
+                }
             }
         }
 
@@ -609,6 +616,7 @@ namespace BattleRoyaleX
             foreach (ItemButtonView view in itemButtons)
             {
                 ItemDefinition item = view.slot < player.Inventory.Slots.Count ? player.Inventory.Slots[view.slot] : null;
+                view.label.resizeTextForBestFit = true;
                 view.label.text = item == null ? (view.slot + 1).ToString() : ItemLabel(item);
                 view.rect.GetComponent<Image>().color = item == null
                     ? new Color(0.08f, 0.10f, 0.12f, 0.58f)
@@ -624,13 +632,19 @@ namespace BattleRoyaleX
             if (Time.unscaledTime >= nextPickupScanAt)
             {
                 nextPickupScanAt = Time.unscaledTime + 0.10f;
-                nearbyPickup = WorldPickup.FindNearestCollectible(player, 2.6f);
+                nearbyPickup = WorldPickup.FindNearestCollectible(player, 2.6f, true);
+                if (!editingLayout && !menuOpen && nearbyPickup && nearbyPickup.TryAutoCollect(player))
+                {
+                    nearbyPickup = null;
+                    ShowCastFeedback("NA MOCHILA · toque no item para usar");
+                }
             }
-            bool visible = nearbyPickup != null && nearbyPickup.CanCollect(player);
+            bool visible = nearbyPickup && (nearbyPickup.CanCollect(player) || nearbyPickup.CanEquip(player));
             pickupButton.gameObject.SetActive(visible || editingLayout);
             if (visible)
             {
-                pickupLabel.text = "PEGAR\n" + ShortName(nearbyPickup.item != null ? nearbyPickup.item.displayName : "ITEM", 12);
+                pickupLabel.text = nearbyPickup.CanCollect(player) ? "PEGAR\n" + ShortName(nearbyPickup.item.displayName, 12) :
+                    "EQUIPAR\n" + nearbyPickup.item.displayName;
                 pickupButton.GetComponent<Image>().color = Color.Lerp(WorldPickup.ColorFor(nearbyPickup.item), Color.black, 0.18f);
             }
         }
@@ -654,7 +668,7 @@ namespace BattleRoyaleX
             {
                 string kind = item.kind == ItemKind.Weapon ? "ARMA" : item.kind == ItemKind.Armor ? "DEF" :
                     item.variationAbility ? "S" + (int)item.variationAbility.slot + (char)('A'+item.variationAbility.variantIndex) : "RUNA";
-                return kind + "\n" + ElementSet.Label(item.element);
+                return "EQUIPAR\n" + kind + "\n" + ElementSet.Label(item.element);
             }
             if (item.kind == ItemKind.Variation) return "RUNA\n" + ShortName(item.displayName.Replace("Runa: ", ""), 8);
             return ShortName(item.displayName, 9);

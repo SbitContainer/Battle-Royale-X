@@ -42,6 +42,8 @@ namespace BattleRoyaleX
         static Color SkillTint(AbilityDefinition ability, CharacterRuntime source)
         {
             if (ability == null) return Tint(source);
+            if (source && source.Elements && source.Elements.Rune(ability.slot) != Element.None)
+                return ElementSet.Tint(source.Elements.Rune(ability.slot));
             if (source != null && source.Definition != null && source.Definition.characterClass == CharacterClass.Mage)
                 return ability.behavior == AbilityBehavior.Repulsion ? new Color(1f, 0.36f, 0.08f) : Ice;
             switch (ability.abilityId)
@@ -103,7 +105,7 @@ namespace BattleRoyaleX
                         e.source.Definition.characterClass == CharacterClass.Archer)
                     {
                         Burst(chest + Vector3.up * 0.8f + e.source.Motor.Facing * 0.7f,
-                            e.ability != null && e.ability.abilityId == "Archer_S1_B" ? Color.white : Gold,
+                            color,
                             e.ability != null && e.ability.abilityId == "Archer_S1_B" ? 20 : 8, 2.1f, 0.14f);
                         break;
                     }

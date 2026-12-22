@@ -49,8 +49,10 @@ namespace BattleRoyaleX
         {
             if (Cancelled) return;
             if (collider.TryGetComponent<Hitbox>(out var other) && other != this && other.Owner && other.Owner!=Owner &&
-                other.Packet.ability && Packet.ability && other.Packet.ability.slot!=AbilitySlot.BasicAttack &&
-                Packet.ability.slot!=AbilitySlot.BasicAttack && MarkResolved(other.GetEntityId()))
+                other.Packet.ability && Packet.ability && ((other.Packet.ability.slot != AbilitySlot.BasicAttack &&
+                    Packet.ability.slot != AbilitySlot.BasicAttack) ||
+                 (other.Packet.attackKind == AttackKind.Projectile && Packet.attackKind == AttackKind.Projectile)) &&
+                MarkResolved(other.GetEntityId()))
                 CombatResolver.ResolveHitboxInteraction(this,other);
         }
 

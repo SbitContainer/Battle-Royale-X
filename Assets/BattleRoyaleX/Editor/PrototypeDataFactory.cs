@@ -17,7 +17,7 @@ namespace BattleRoyaleX.EditorTools
             EnsureFolder(Root + "/Characters");
             EnsureFolder(Root + "/Items");
 
-            AbilityDefinition assassinAttack = Ability("Assassin_Basic", "Corte Rápido", AbilitySlot.BasicAttack, AbilityBehavior.MeleeAttack, 1.2f, 0f, 17f, 1.65f, 0.8f);
+            AbilityDefinition assassinAttack = Ability("Assassin_Basic", "Corte Rápido", AbilitySlot.BasicAttack, AbilityBehavior.MeleeAttack, 1.2f, 0f, 17f, 1.65f, 1.65f);
             assassinAttack.canDestroyMagicalProjectiles = true; assassinAttack.attackInteractionCooldown = 30f;
             assassinAttack.tags = AbilityTags.Physical | AbilityTags.Melee;
             assassinAttack.comboSteps = 3; assassinAttack.comboInputBuffer = 0.20f; assassinAttack.comboSecondDamageMultiplier = 1.05f; assassinAttack.comboThirdDamageMultiplier = 1.38f;
@@ -35,7 +35,7 @@ namespace BattleRoyaleX.EditorTools
             AbilityDefinition assassinExec = Buff("Assassin_Ult_A", "Execução", 32f, 50f, 4f, 1.35f, 0.92f, 1f, 1f, 1f);
             AbilityDefinition assassinHunt = Buff("Assassin_Ult_B", "Caçada", 28f, 45f, 6f, 0.82f, 1.22f, 1.15f, 1f, 0.55f);
 
-            AbilityDefinition warriorAttack = Ability("Warrior_Basic", "Corte Pesado", AbilitySlot.BasicAttack, AbilityBehavior.MeleeAttack, 1.55f, 0f, 15f, 2.2f, 1.25f);
+            AbilityDefinition warriorAttack = Ability("Warrior_Basic", "Corte Pesado", AbilitySlot.BasicAttack, AbilityBehavior.MeleeAttack, 1.55f, 0f, 15f, 2.2f, 2f);
             warriorAttack.canDestroyMagicalProjectiles = true; warriorAttack.attackInteractionCooldown = 30f;
             warriorAttack.tags = AbilityTags.Physical | AbilityTags.Melee | AbilityTags.Heavy; warriorAttack.heavy = true;
             warriorAttack.startup = 0.15f; warriorAttack.recovery = 0.25f; warriorAttack.knockback = 0f;
@@ -131,7 +131,7 @@ namespace BattleRoyaleX.EditorTools
 
             // V1 Mage catalog. Values are deliberately editable and follow the closed laboratory specification.
             AbilityDefinition mageBasic = V1Projectile("Mage_Basic", "Orbe Arcano", AbilitySlot.BasicAttack,
-                AbilityBehavior.ProjectileAttack, 0.85f, 0f, 10f, 17f, false, false);
+                AbilityBehavior.ProjectileAttack, 0.85f, 0f, 10f, 26f, false, false);
             mageBasic.range = 8f; mageBasic.turnRate = 160f;
             AbilityDefinition mageS1A = V1Projectile("Mage_S1_A", "Faíscas Caçadoras", AbilitySlot.Skill1,
                 AbilityBehavior.SeekingProjectile, 6f, 14f, 4f, 11f, false, true);
@@ -151,7 +151,7 @@ namespace BattleRoyaleX.EditorTools
             mageS2A.range = mageS2A.movementDistance;
             AbilityDefinition mageS2B = V1Movement("Mage_S2_B", "Ecos Arcanos", AbilitySlot.Skill2,
                 AbilityBehavior.CloneTeleport, 12f, 22f, 4.5f, 0.05f);
-            mageS2B.secondActivationDelay = 0.12f; mageS2B.secondActivationWindow = 2.5f;
+            mageS2B.secondActivationDelay = 0.4f; mageS2B.secondActivationWindow = 4f;
             mageS2B.damage = 3f; mageS2B.attackKind = AttackKind.Projectile;
             mageS2B.range = 7f; mageS2B.projectileSpeed = 15f;
             AbilityDefinition mageS2C = V1Field("Mage_S2_C", "Pulso de Repulsão", AbilitySlot.Skill2,
@@ -180,7 +180,7 @@ namespace BattleRoyaleX.EditorTools
             AbilityDefinition archerS1B = V1Projectile("Archer_S1_B", "Flecha Pesada", AbilitySlot.Skill1,
                 AbilityBehavior.ProjectileAttack, 9f, 20f, 20f, 65f, true, false);
             archerS1B.startup = 0.55f; archerS1B.heavy = true; archerS1B.tags |= AbilityTags.Heavy;
-            archerS1B.width = 0.28f; archerS1B.height = 0.55f; archerS1B.range = 22f;
+            archerS1B.width = 2f; archerS1B.height = 0.55f; archerS1B.range = 22f;
             AbilityDefinition archerS1C = V1Field("Archer_S1_C", "Armadilha Gravitacional", AbilitySlot.Skill1,
                 AbilityBehavior.PullTrap, 11f, 20f, 3f, 4f, 4.5f);
             archerS1C.range = 5f; archerS1C.pullStrength = 5.5f;

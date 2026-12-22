@@ -59,7 +59,7 @@ namespace BattleRoyaleX
             ground.GetComponent<Renderer>().enabled=false;
             ground.transform.localScale=new Vector3(27,1,27);
             foreach (var item in GetComponent<AirdropManager>().itemPool)
-                if(item && item.kind!=ItemKind.Variation && item.kind!=ItemKind.BackpackUpgrade) supplies.Add(item);
+                if(item && !WorldPickup.IsPotion(item) && item.kind!=ItemKind.Variation && item.kind!=ItemKind.BackpackUpgrade) supplies.Add(item);
             stone=new Material(Resources.Load<Shader>("ArcaneMasonry"));
             var region = new Mesh[3];
             var rim = new Mesh[3];

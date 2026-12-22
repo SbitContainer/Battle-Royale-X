@@ -46,7 +46,7 @@ namespace BattleRoyaleX
         public float Resistance(Element incoming)
         {
             if (Armor == Element.None || incoming==Element.None) return 0;
-            return incoming != Armor ? .08f : FullDefense ? .35f : .20f;
+            return incoming != Armor ? .08f : FullDefense ? .65f : .35f;
         }
 
         public static Color Tint(Element e) => e switch

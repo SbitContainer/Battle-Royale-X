@@ -25,6 +25,7 @@ namespace BattleRoyaleX
         [Range(6f, 32f)] public float deceleration = 24f;
 
         public Vector3 Facing => facing;
+        public Vector3 InputDirection => movementInput.sqrMagnitude > .0001f ? movementInput.normalized : facing;
         public bool IsDashing => dashing;
         // Drive the walk blend from actual travel, including sliding and stops against solid walls.
         public float MovementAmount { get; private set; }
@@ -176,17 +177,19 @@ namespace BattleRoyaleX
             ignoredDuringDash = null;
         }
 
-        public void TravelTo(Vector3 destination)
+        public void TravelTo(Vector3 destination) => Teleport(BoundedDestination(destination));
+
+        internal Vector3 BoundedDestination(Vector3 destination)
         {
             var delta = destination-transform.position;
             delta.y = 0;
             float length = delta.magnitude;
-            if (length < .001f) return;
+            if (length < .001f) return transform.position;
             Vector3 dir = delta / length;
             foreach (var hit in Physics.SphereCastAll(transform.position + Vector3.up*.3f,
                 controller.radius,dir,length,~0,QueryTriggerInteraction.Ignore))
                 if (!hit.collider.GetComponentInParent<CharacterRuntime>()) length=Mathf.Min(length,Mathf.Max(0,hit.distance-.06f));
-            Teleport(transform.position+dir*length);
+            return transform.position+dir*length;
         }
 
         public void Teleport(Vector3 worldPosition)

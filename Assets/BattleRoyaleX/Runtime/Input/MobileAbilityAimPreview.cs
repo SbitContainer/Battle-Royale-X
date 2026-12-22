@@ -57,7 +57,7 @@ namespace BattleRoyaleX
             {
                 Vector3 direction = endpoint - origin;
                 if (direction.sqrMagnitude < 0.001f) direction = Vector3.forward;
-                float halfWidth = ability.width * 0.5f;
+                float halfWidth = cloneRecast ? CloneTeleportController.PathRadius : ability.width * 0.5f;
                 if (AbilityAimSolution.IsMovement(ability))
                 {
                     CharacterController capsule = owner != null ? owner.GetComponent<CharacterController>() : null;
@@ -79,11 +79,14 @@ namespace BattleRoyaleX
             foreach (LineRenderer extra in extras) extra.enabled = false;
             if (ability.behavior == AbilityBehavior.CloneTeleport)
             {
-                corridor.enabled = false;
-                boundary.enabled = false;
+                corridor.enabled = cloneRecast;
+                boundary.enabled = cloneRecast;
                 int index = 0;
                 if (cloneRecast)
                 {
+                    var strike = clones.Center;
+                    strike.y = origin.y;
+                    Circle(boundary, strike, CloneTeleportController.CenterRadius);
                     foreach (ArcaneCloneMotion clone in FindObjectsByType<ArcaneCloneMotion>())
                     {
                         OwnedAbilityEffect marker = clone.GetComponent<OwnedAbilityEffect>();
@@ -97,7 +100,9 @@ namespace BattleRoyaleX
                     Vector3 facing = aimDirection.sqrMagnitude > 0.001f ? aimDirection.normalized : owner != null ? owner.Motor.Facing : Vector3.forward;
                     for (int i = 0; i < 3; i++)
                     {
-                        Vector3 center = origin + Quaternion.Euler(0, 120f * i, 0) * facing * Mathf.Min(2.2f, Mathf.Max(2f, ability.movementDistance) * 0.5f);
+                        Vector3 center = origin + Quaternion.Euler(0, 120f * i, 0) * facing * Mathf.Max(2f, ability.movementDistance);
+                        if (owner) center = owner.Motor.BoundedDestination(center);
+                        center.y = origin.y;
                         extras[i].enabled = true; Circle(extras[i], center, 0.45f);
                     }
                 }

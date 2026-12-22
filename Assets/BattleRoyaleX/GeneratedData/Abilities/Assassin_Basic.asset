@@ -35,7 +35,7 @@ MonoBehaviour:
   attackKind: 0
   damage: 17
   range: 1.65
-  width: 0.8
+  width: 1.65
   height: 1.5
   knockback: 0
   clashable: 1

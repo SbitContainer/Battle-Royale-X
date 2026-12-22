@@ -23,7 +23,7 @@ namespace BattleRoyaleX
                 position = RectTransformUtility.WorldToScreenPoint(null, movement.position) };
             ExecuteEvents.Execute(movement.gameObject, pointer, ExecuteEvents.pointerDownHandler);
             ExecuteEvents.Execute(movement.gameObject, pointer, ExecuteEvents.pointerUpHandler);
-            yield return new WaitForSeconds(.28f);
+            yield return new WaitForSeconds(.55f);
             var clones = FindObjectsByType<ArcaneCloneMotion>();
             var projections = FindObjectsByType<ArcaneProjectionResources>();
             Check(clones.Length == 3 && projections.Length == 3 && !a.Abilities.IsActionBusy &&
@@ -65,13 +65,22 @@ namespace BattleRoyaleX
                 ExecuteEvents.Execute(movement.gameObject, pointer, ExecuteEvents.pointerUpHandler);
                 yield return null; yield return null;
                 Check(Vector3.Distance(a.transform.position, destination) < .6f &&
-                    FindObjectsByType<ArcaneCloneMotion>().Length == 0 && !a.Abilities.IsActionBusy,
-                    "BUG011 segundo toque arrastado escolhe o clone e encerra a janela sem travar");
+                    FindObjectsByType<ArcaneCloneMotion>().Length == 2 && !a.Abilities.IsActionBusy,
+                    "BR022 segundo toque arrastado consome apenas o clone escolhido");
+                for (int left = 1; left >= 0; --left)
+                {
+                    yield return new WaitForSeconds(.22f);
+                    var next = FindObjectsByType<ArcaneCloneMotion>().FirstOrDefault();
+                    bool jumped = next && a.Abilities.TryUse(AbilitySlot.Skill2, next.transform.position - a.transform.position);
+                    yield return null;
+                    Check(jumped && FindObjectsByType<ArcaneCloneMotion>().Length == left,
+                        "BR022 salto independente, ecos restantes " + left);
+                }
             }
             else Check(false, "BUG011 clone disponível para escolha por arraste");
 
             ResetPair(12f); lab.EquipVariation(AbilitySlot.Skill2, 1);
-            a.Abilities.TryUse(AbilitySlot.Skill2); yield return new WaitForSeconds(3.1f);
+            a.Abilities.TryUse(AbilitySlot.Skill2); yield return new WaitForSeconds(4.7f);
             Check(FindObjectsByType<ArcaneCloneMotion>().Length == 0 && !a.Abilities.IsActionBusy &&
                 !a.Abilities.CanRecast(AbilitySlot.Skill2) && a.Abilities.TryUse(AbilitySlot.BasicAttack),
                 "BUG011 expirar sem escolher clone limpa ecos e permite outro ataque");
@@ -82,6 +91,15 @@ namespace BattleRoyaleX
             yield return null; yield return null;
             Check(FindObjectsByType<ArcaneCloneMotion>().Length == 0 && !a.Abilities.IsActionBusy,
                 "BUG011 trocar classe cancela escolha de clone e não deixa ação presa");
+            ResetPair(12f);
+            lab.EquipVariation(AbilitySlot.Skill1, 1);
+            events.Clear();
+            ExecuteEvents.Execute(skill.gameObject, skillPointer, ExecuteEvents.pointerDownHandler);
+            ExecuteEvents.Execute(skill.gameObject, skillPointer, ExecuteEvents.pointerUpHandler);
+            yield return new WaitForSeconds(.61f);
+            Check(events.Any(e => e.source == a && e.phase == AbilityPhase.Active && e.ability &&
+                e.ability.abilityId == "Archer_S1_B") && FindAnyObjectByType<ArcherDistanceDamage>(),
+                "BR022 Flecha Pesada sai com toque curto no botão");
             Destroy(ui); lab.SwitchPlayerClass(CharacterClass.Mage);
             foreach (var bot in FindObjectsByType<PrototypeTrainingBot>()) bot.enabled = false;
             yield return null;

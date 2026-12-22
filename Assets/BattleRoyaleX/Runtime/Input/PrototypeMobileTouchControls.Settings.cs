@@ -374,6 +374,7 @@ namespace BattleRoyaleX
             {
                 var set = player.Elements;
                 builder.AppendLine(set.Summary);
+                builder.AppendLine("Armadura 35% + defesa igual 30% · demais elementos 8%");
                 builder.AppendLine("Ataque S" + (int)set.AttackSlot + " + ULT • Defesa S" + (int)set.DefenseSlot +
                     "    |    S1 " + ElementSet.Label(set.Rune(AbilitySlot.Skill1)) + "    S2 " +
                     ElementSet.Label(set.Rune(AbilitySlot.Skill2)) + "    ULT " + ElementSet.Label(set.Rune(AbilitySlot.Ultimate)));

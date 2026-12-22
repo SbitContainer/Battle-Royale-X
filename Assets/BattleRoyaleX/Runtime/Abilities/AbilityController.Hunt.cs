@@ -21,7 +21,7 @@ namespace BattleRoyaleX
             foreach (var candidate in FindObjectsByType<CharacterRuntime>())
             {
                 if (candidate == runtime || candidate.TeamId == runtime.TeamId || candidate.Health.IsDead ||
-                    candidate.Abilities.IsExecutionHidden || SmokeField.BlocksSight(transform.position, candidate.transform.position)) continue;
+                    candidate.Abilities.IsExecutionHidden || ArcaneDemoObject.Conceals(transform.position, candidate.transform.position) || SmokeField.BlocksSight(transform.position, candidate.transform.position)) continue;
                 Vector3 delta = candidate.transform.position - transform.position; delta.y = 0f;
                 if (delta.magnitude > ability.huntAcquireRange || !HuntPathClear(delta)) continue;
                 float candidateScore = delta.magnitude + (aim.sqrMagnitude > 0.01f ? (1f - Vector3.Dot(aim.normalized, delta.normalized)) * 4f : 0f);

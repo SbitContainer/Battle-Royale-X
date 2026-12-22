@@ -38,9 +38,23 @@ namespace BattleRoyaleX
             Changed?.Invoke();
         }
 
-        public bool CanAdd(ItemDefinition item)
+        public bool CanAdd(ItemDefinition item) => slots.Count < Capacity && Compatible(item);
+
+        internal bool CanEquipDirectly(ItemDefinition item) =>
+            !usingItem && !runtime.Health.IsDead && Compatible(item) && item.element != Element.None &&
+            item.useDuration == 0 && (item.kind == ItemKind.Armor || item.kind == ItemKind.Weapon ||
+            item.kind == ItemKind.Variation && item.variationAbility);
+
+        internal bool EquipDirectly(ItemDefinition item)
         {
-            if (item == null || slots.Count >= Capacity) return false;
+            if (!CanEquipDirectly(item) || !Apply(item)) return false;
+            Changed?.Invoke();
+            return true;
+        }
+
+        bool Compatible(ItemDefinition item)
+        {
+            if (!item) return false;
             return item.kind != ItemKind.Variation || item.variationAbility == null || !item.variationAbility.classRestricted ||
                 runtime.Definition == null || runtime.Definition.characterClass == item.variationAbility.requiredClass;
         }
