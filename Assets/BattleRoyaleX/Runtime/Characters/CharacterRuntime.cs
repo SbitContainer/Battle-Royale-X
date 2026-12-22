@@ -18,6 +18,7 @@ namespace BattleRoyaleX
         public DefenseController Defense { get; private set; }
         public AbilityController Abilities { get; private set; }
         public InteractionCooldownController Interactions { get; private set; }
+        public ElementSet Elements { get; private set; }
         public InventoryController Inventory { get; private set; }
         public HealthRegenerationController HealthRegeneration { get; private set; }
         public RuntimeModifiers Modifiers { get; private set; } = RuntimeModifiers.Identity;
@@ -51,6 +52,8 @@ namespace BattleRoyaleX
             Defense = GetComponent<DefenseController>() ?? gameObject.AddComponent<DefenseController>();
             Abilities = GetComponent<AbilityController>() ?? gameObject.AddComponent<AbilityController>();
             Interactions = GetComponent<InteractionCooldownController>() ?? gameObject.AddComponent<InteractionCooldownController>();
+            Elements = gameObject.AddComponent<ElementSet>();
+            gameObject.AddComponent<ElementAura>();
             Inventory = GetComponent<InventoryController>() ?? gameObject.AddComponent<InventoryController>();
             HealthRegeneration = GetComponent<HealthRegenerationController>() ?? gameObject.AddComponent<HealthRegenerationController>();
             if (GetComponent<SmokeVisibility>() == null) gameObject.AddComponent<SmokeVisibility>();
@@ -64,6 +67,7 @@ namespace BattleRoyaleX
         public void Initialize(CharacterDefinition source)
         {
             definition = source;
+            Elements.ResetSet();
             HealthRegeneration.CancelRegeneration();
             HealthRegeneration.ResetNaturalRegenerationTimer();
             Health.Initialize(source.maxHealth);

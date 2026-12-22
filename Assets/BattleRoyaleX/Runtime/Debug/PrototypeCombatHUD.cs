@@ -85,6 +85,7 @@ namespace BattleRoyaleX
             if (!standings)
             {
                 resultPanel.SetActive(false);
+                leftPanel.title.transform.parent.Find("InventoryTitle").GetComponent<Text>().text = "CONJUNTOS";
                 var panel = (RectTransform)rightPanel.title.transform.parent;
                 foreach (Transform child in panel) child.gameObject.SetActive(false);
                 standings = CreateText(panel,"Royale",21,FontStyle.Bold,TextAnchor.MiddleRight,TextColor);
@@ -99,14 +100,14 @@ namespace BattleRoyaleX
                     Marker(chart, "Setor", new Vector2(210,2), PanelColor).anchoredPosition = Vector2.up * i * 35;
                     Marker(chart, "Setor", new Vector2(2,210), PanelColor).anchoredPosition = Vector2.right * i * 35;
                 }
-                zone = Marker(chart,"Confronto", Vector2.one * (420 * RoyaleMap.Radius / 90),Color.yellow);
+                zone = Marker(chart,"Confronto", Vector2.one * (420 * RoyaleMap.Radius / RoyaleMap.Width),Color.yellow);
                 locator = Marker(chart,"Você",Vector2.one * 13,Color.white);
                 locator.localRotation = Quaternion.Euler(0,0,45);
             }
             var p = match.Human.transform.position;
-            locator.anchoredPosition = new Vector2(p.x,p.z) * (210f/90);
+            locator.anchoredPosition = new Vector2(p.x,p.z) * (210f/RoyaleMap.Width);
             var map = match.Map;
-            zone.anchoredPosition = new Vector2(map.Zone.x,map.Zone.z) * (210f/90);
+            zone.anchoredPosition = new Vector2(map.Zone.x,map.Zone.z) * (210f/RoyaleMap.Width);
             if (Time.time < nextRefresh) return;
             nextRefresh = Time.time + .2f;
             zone.GetComponent<Image>().color = map.Remaining <= 5 ? new Color(1,.26f,.06f,.85f) : new Color(1,.71f,.18f,.7f);
@@ -309,7 +310,7 @@ namespace BattleRoyaleX
             panel.secondaryAbilities.text = Application.isMobilePlatform
                 ? $"MOVIMENTO {Cooldown(character, AbilitySlot.Movement)}   ULT {ultimateStatus}"
                 : $"[{movementKey}] MOVIMENTO  {Cooldown(character, AbilitySlot.Movement)}    [{ultimateKey}] ULT  {ultimateStatus}";
-            panel.inventory.text = InventoryText(character, playerTwoSide);
+            panel.inventory.text = lab && lab.Royale ? character.Elements.Summary : InventoryText(character, playerTwoSide);
         }
 
         string InventoryText(CharacterRuntime character, bool playerTwoSide)

@@ -85,7 +85,7 @@ namespace BattleRoyaleX
     public enum AttackKind { Physical, Magical, Projectile, Area }
     public enum DefenseKind { None, Guard, Parry, Nullify, Reflect }
     public enum CombatOutcome { Hit, Blocked, Parried, Dodged, Clash, Nullified, Reflected, Ignored }
-    public enum ItemKind { Heal, Energy, CooldownRefresh, Variation, BackpackUpgrade, Tactical }
+    public enum ItemKind { Heal, Energy, CooldownRefresh, Variation, BackpackUpgrade, Tactical, Weapon, Armor }
     public enum TacticalKind { None, Smoke, Repulsion, Barrier, NullField }
     public enum CombatEventKind
     {

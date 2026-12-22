@@ -2,6 +2,8 @@ Shader "BattleRoyaleX/Warrior Energy"
 {
     Properties
     {
+        _Affinity ("Element", Color) = (0,0,0,0)
+
         _Color ("Tint", Color) = (1,1,1,1)
         _Mode ("Ribbon or shield", Float) = 0
         _Opacity ("Opacity", Float) = 1
@@ -24,12 +26,13 @@ Shader "BattleRoyaleX/Warrior Energy"
             struct Varyings { float4 positionCS:SV_POSITION; float2 uv:TEXCOORD0; float4 color:COLOR; float3 normalWS:TEXCOORD1; float3 positionWS:TEXCOORD2; };
             CBUFFER_START(UnityPerMaterial)
                 float4 _Color; float _Mode, _Opacity, _VertexAlphaGain;
+            half4 _Affinity;
             CBUFFER_END
             Varyings Vert(Attributes v)
             {
                 Varyings o; o.positionCS=TransformObjectToHClip(v.positionOS.xyz);
                 o.positionWS=TransformObjectToWorld(v.positionOS.xyz); o.normalWS=TransformObjectToWorldNormal(v.normalOS);
-                o.uv=v.uv; o.color=v.color*_Color; return o;
+                o.uv=v.uv; o.color=v.color*_Color; o.color.rgb = lerp(o.color.rgb, _Affinity.rgb * max(o.color.r,max(o.color.g,o.color.b)), _Affinity.a); return o;
             }
             half4 Frag(Varyings i):SV_Target
             {
@@ -45,7 +48,7 @@ Shader "BattleRoyaleX/Warrior Energy"
                     float sweep=pow(saturate(sin(i.uv.y*9-t*2)),16);
                     float3 blue=float3(.13,.56,1.1), gold=float3(1.1,.71,.23);
                     float border=1-smoothstep(.01,.065,min(min(i.uv.x,1-i.uv.x),min(i.uv.y,1-i.uv.y)));
-                    return half4(lerp(blue,gold,border)*(.7+grid*.65+rim*.5),
+                    return half4(lerp(lerp(blue,_Affinity.rgb,_Affinity.a),gold,border)*(.7+grid*.65+rim*.5),
                         (.07+grid*.24+rim*.27+border*.35+sweep*.1)*_Opacity*saturate(i.color.a*_VertexAlphaGain));
                 }
                 float across=abs(i.uv.y*2-1);

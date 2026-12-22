@@ -137,8 +137,13 @@ namespace BattleRoyaleX
                 case ItemKind.CooldownRefresh:
                     runtime.Abilities.ReduceAllCooldowns(item.cooldownReductionSeconds);
                     return true;
+                case ItemKind.Weapon:
+                case ItemKind.Armor:
+                    return runtime.Elements.Equip(item);
                 case ItemKind.Variation:
-                    return runtime.Abilities.EquipVariation(item.variationAbility);
+                    if (!runtime.Abilities.EquipVariation(item.variationAbility)) return false;
+                    runtime.Elements.SetRune(item.variationAbility.slot,item.element);
+                    return true;
                 case ItemKind.BackpackUpgrade:
                     Capacity = Mathf.Max(Capacity, item.backpackCapacity);
                     return true;

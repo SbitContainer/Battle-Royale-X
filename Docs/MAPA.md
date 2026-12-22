@@ -4,6 +4,7 @@ Mapeado por leitura local em 03/10/2026. Caminhos abaixo são relativos a `Asset
 
 | Setor A e entrada | Consumidores B/C observados | Contrato e prova necessária |
 |---|---|---|
+| Conjuntos e choques — `Runtime/Inventory/ElementSet.cs`, `WorldPickup.cs`, `Runtime/Combat/CombatResolver.cs` | RoyaleMap, inventário, DamagePacket, DefenseController, mira, HUD, ElementAura e shaders | [BRX-ROYALE-020](engenharia/tarefas/BRX-ROYALE-020.md). Elementos por ator, cálculo único, reposição após 60 s e visibilidade. Provas em `PrototypeLiveTests.Elements.cs`. |
 | Royale local — `Runtime/World/RoyaleMatch.cs`, `RoyaleMap.cs`, `PrototypeTrainingBot.Royale.cs` | Laboratório, toque, inventário, visão, câmera, HUD e combate | Quatro classes únicas, três bots, controle transferível, recarga e vida, kits por morte. Conferir pontos iniciais, cobertura e zona em `PrototypeLiveTests.Royale.cs`. |
 | Arena local — `Runtime/World/ArcaneArena.cs`, `Enter`, `ArenaMasonry`, `ArcaneDemoObject` | Menu, laboratório, visibilidade, mira, Hitbox e apresentações | Quatro combinações dos encaixes e nove entradas. Testar lado controlado, proteção, I14–I18, runa e capturas com `PrototypeLiveTests.Arena.cs`. |
 | Input: `Runtime/Input/PrototypeMobileTouchControls.cs`, `SubmitCast`; `.Settings.cs`, `CycleLabVariation` | AbilityController, PrototypeLabController, Motor, HUD e preview | Toque/arraste/cancelamento; menu não bloqueia seletores de arena; teste EventSystem e Android |

@@ -81,7 +81,7 @@ namespace BattleRoyaleX
             actionBusy = true; currentAction = ability;
             int id = ++actionSerial;
             runtime.Defense.Deactivate();
-            runtime.Motor.Teleport(destination); runtime.Motor.FaceDirection(direction);
+            runtime.Motor.TravelTo(destination); runtime.Motor.FaceDirection(direction);
             Hitbox hit = CreateAssassinHit(ability, ability.secondStrikeDamage, 0.1f);
             foreach (Collider c in Physics.OverlapSphere(transform.position + Vector3.up, ability.explosionRadius,
                 ~0, QueryTriggerInteraction.Collide)) hit.TryResolveHurtbox(c.GetComponent<Hurtbox>());

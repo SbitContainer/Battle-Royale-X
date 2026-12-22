@@ -93,6 +93,7 @@ namespace BattleRoyaleX
                     owner.Definition.basicAttack.visualProfile.projectilePrefab : null;
                 GameObject arrow = prefab != null ? Instantiate(prefab) : GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 arrow.name = "FallingArrow";
+                ElementAura.Tint(arrow,owner,ability);
                 arrow.transform.SetParent(transform, true);
                 arrow.transform.position = center + new Vector3(Mathf.Cos(angle) * distance, 5.5f,
                     Mathf.Sin(angle) * distance);

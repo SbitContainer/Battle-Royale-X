@@ -1,4 +1,4 @@
-# Matriz ao vivo — 22/12/2026 12:52:22
+# Matriz ao vivo — 22/12/2026 18:38:35
 
 Testes no Play Mode, com comandos às APIs reais e colisões da Unity. Não substituem avaliação humana de diversão.
 
@@ -408,10 +408,10 @@ Testes no Play Mode, com comandos às APIs reais e colisões da Unity. Não subs
 - PASSOU: Rastros iluminam pixels na câmera de jogo de chuva-jogo
 - PASSOU: BR018 quatro classes rivais e três bots
 - PASSOU: BR018 drop respeita raio e limiar de 50%
-- PASSOU: BR018 nove regiões, seis interações por região, 26 itens e quatro entradas no mapa 0
-- PASSOU: BR018 nove regiões, seis interações por região, 26 itens e quatro entradas no mapa 1
-- PASSOU: BR018 nove regiões, seis interações por região, 26 itens e quatro entradas no mapa 2
-- PASSOU: BR018 nove regiões, seis interações por região, 26 itens e quatro entradas no mapa 3
+- PASSOU: BR018 nove regiões, seis interações por região, 324 itens e quatro entradas no mapa 0
+- PASSOU: BR018 nove regiões, seis interações por região, 324 itens e quatro entradas no mapa 1
+- PASSOU: BR018 nove regiões, seis interações por região, 324 itens e quatro entradas no mapa 2
+- PASSOU: BR018 nove regiões, seis interações por região, 324 itens e quatro entradas no mapa 3
 - PASSOU: BR018 144 pontos iniciais livres de colisão e coleta imediata
 - PASSOU: BR018 posse sem curar ao trocar para Guerreiro
 - PASSOU: BR018 posse sem curar ao trocar para Assassino
@@ -443,6 +443,20 @@ Testes no Play Mode, com comandos às APIs reais e colisões da Unity. Não subs
 - PASSOU: BR018 três bots vão ao centro, usam habilidades e causam dano no mapa 2
 - PASSOU: BR018 classe escolhida antes da partida 3
 - PASSOU: BR018 três bots vão ao centro, usam habilidades e causam dano no mapa 3
+- PASSOU: BR020 equipamentos, runas elementais e moitas
+- PASSOU: BR020 coleta conserva elemento e reposição no mesmo ponto apenas a partir de 60 s
+- PASSOU: BR020 inventário real, bônus de 20/50/80% e conjuntos independentes
+- PASSOU: BR020 armadura + defesa reduz 35% no elemento e 8% nos demais sem duplicar dano
+- PASSOU: BR020 duas auras e quatro arcos ativos
+- PASSOU: BR020 teleporte, caminhada e avanço respeitam cobertura e a passada para junto à parede
+- PASSOU: BR020 parede prismática bloqueia deslocamento
+- PASSOU: BR020 deslocamento uniforme em oito direções
+- PASSOU: BR020 básico corpo a corpo se orienta para o inimigo próximo
+- PASSOU: BR020 Guarda de Aço com escudo ao redor do corpo inteiro
+- PASSOU: BR020 Guarda recebe cor da runa defensiva de gelo
+- PASSOU: BR020 choque único afeta terceiro próximo, preserva Guarda e alvo distante
+- PASSOU: BR020 projéteis desaparecem e onda de choque permanece
+- PASSOU: BR020 choque em combate entre habilidades disparadas pelos personagens
 - PASSOU: Nenhum erro ou exceção durante a execução
 
-Resultado: 442 passaram; 0 falharam.
+Resultado: 456 passaram; 0 falharam.

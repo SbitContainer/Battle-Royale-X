@@ -370,7 +370,15 @@ namespace BattleRoyaleX
         {
             if (infoText == null || player == null) return;
             var builder = new StringBuilder("<b>" + player.Definition.displayName.ToUpperInvariant() + " · HABILIDADES EQUIPADAS</b>\n");
-            builder.AppendLine("Pegue runas no chão e toque no item para trocar a variação. O combate pausa neste menu.\n");
+            if (combatLab && combatLab.Royale)
+            {
+                var set = player.Elements;
+                builder.AppendLine(set.Summary);
+                builder.AppendLine("Ataque S" + (int)set.AttackSlot + " + ULT • Defesa S" + (int)set.DefenseSlot +
+                    "    |    S1 " + ElementSet.Label(set.Rune(AbilitySlot.Skill1)) + "    S2 " +
+                    ElementSet.Label(set.Rune(AbilitySlot.Skill2)) + "    ULT " + ElementSet.Label(set.Rune(AbilitySlot.Ultimate)));
+            }
+            else builder.AppendLine("Pegue runas no chão e toque no item para trocar a variação. O combate pausa neste menu.\n");
             foreach (AbilitySlot slot in new[] { AbilitySlot.BasicAttack, AbilitySlot.Skill1,
                 AbilitySlot.Skill2, AbilitySlot.Ultimate })
             {

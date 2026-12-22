@@ -45,6 +45,15 @@ namespace BattleRoyaleX
             TryResolveHurtbox(other.GetComponent<Hurtbox>());
         }
 
+        public void ResolveTravelContact(Collider collider)
+        {
+            if (Cancelled) return;
+            if (collider.TryGetComponent<Hitbox>(out var other) && other != this && other.Owner && other.Owner!=Owner &&
+                other.Packet.ability && Packet.ability && other.Packet.ability.slot!=AbilitySlot.BasicAttack &&
+                Packet.ability.slot!=AbilitySlot.BasicAttack && MarkResolved(other.GetEntityId()))
+                CombatResolver.ResolveHitboxInteraction(this,other);
+        }
+
         // Shared by trigger contacts and swept movement attacks (including between low-FPS frames).
         public void TryResolveHurtbox(Hurtbox hurtbox)
         {

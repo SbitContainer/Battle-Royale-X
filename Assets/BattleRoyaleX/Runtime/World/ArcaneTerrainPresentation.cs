@@ -4,12 +4,13 @@ using UnityEngine.Rendering;
 
 namespace BattleRoyaleX
 {
-    // One visual mesh and one bounded, reusable spark emitter per terrain object.
+    // Shared geometry per terrain kind. Only touched objects need individual shader state.
     // No collision or gameplay state is authored here.
     public sealed class ArcaneTerrainPresentation : MonoBehaviour
     {
         Material surface, glints;
-        Mesh mesh;
+        static readonly Dictionary<ArcaneDemoKind, (Mesh mesh, Material material, int count)> shared = new();
+        MaterialPropertyBlock interaction;
         Renderer original;
         ParticleSystem sparks;
         Color tint;
@@ -25,16 +26,21 @@ namespace BattleRoyaleX
             art.kind = host.kind;
             art.original = original;
             art.tint = Colour(host.kind);
-            art.surface = new Material(shader) { name = "Arcane " + host.kind };
-            art.surface.SetColor("_Tint", art.tint);
-            art.surface.SetFloat("_Kind", (int)host.kind);
-            art.mesh = Geometry(host.kind);
-            child.GetComponent<MeshFilter>().sharedMesh = art.mesh;
+            if (!shared.TryGetValue(host.kind,out var group) || !group.mesh || !group.material)
+            {
+                var mat = new Material(shader) { name = "Arcane " + host.kind };
+                mat.SetColor("_Tint", art.tint);
+                mat.SetFloat("_Kind", (int)host.kind);
+                group = (Geometry(host.kind),mat,0);
+            }
+            shared[host.kind]=(group.mesh,group.material,group.count+1);
+            art.surface = group.material;
+            child.GetComponent<MeshFilter>().sharedMesh = group.mesh;
             var renderer = child.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = art.surface;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
-            art.PrepareSparks();
+            // Emitters are allocated on the first interaction.
             original.forceRenderingOff = true;
             return art;
         }
@@ -81,7 +87,10 @@ namespace BattleRoyaleX
         {
             Vector3 contact = transform.InverseTransformPoint(position);
             float along = kind == ArcaneDemoKind.AmplificationBarrier ? contact.x : contact.z;
-            surface.SetVector("_Contact", new Vector4(along, contact.y, Time.time, 0));
+            interaction ??= new MaterialPropertyBlock();
+            interaction.SetVector("_Contact", new Vector4(along, contact.y, Time.time, 0));
+            GetComponent<MeshRenderer>().SetPropertyBlock(interaction);
+            if (!sparks) PrepareSparks();
             if (!sparks) return;
             for (int i = 0; i < 18; i++)
             {
@@ -112,15 +121,19 @@ namespace BattleRoyaleX
 
         internal void ScatterLeaves(float duration)
         {
-            surface.SetFloat("_RegrowAt", Time.time + duration);
+            interaction ??= new MaterialPropertyBlock();
+            interaction.SetFloat("_RegrowAt", Time.time + duration);
             React(transform.position);
         }
 
         void OnDestroy()
         {
             if (original) original.forceRenderingOff = false;
-            if (mesh) Destroy(mesh);
-            if (surface) Destroy(surface);
+            if (shared.TryGetValue(kind,out var group) && group.material == surface)
+            {
+                if (group.count>1) shared[kind]=(group.mesh,group.material,group.count-1);
+                else { shared.Remove(kind); Destroy(group.mesh); Destroy(surface); }
+            }
             if (glints) Destroy(glints);
         }
 

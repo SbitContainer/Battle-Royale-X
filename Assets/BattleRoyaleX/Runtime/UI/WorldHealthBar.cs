@@ -8,6 +8,7 @@ namespace BattleRoyaleX
     {
         CharacterRuntime runtime;
         RectTransform fill;
+        Image healthColor;
         Camera worldCamera;
         Canvas bar;
 
@@ -30,6 +31,7 @@ namespace BattleRoyaleX
             if (worldCamera == null) worldCamera = Camera.main;
             if (!bar) return;
             var viewer = SmokeVisibility.LocalPlayer;
+            healthColor.color = viewer && viewer != runtime ? new Color(1,.23f,.14f) : new Color(.16f,.97f,.56f);
             bar.enabled = !runtime.Health.IsDead && (!viewer || viewer == runtime ||
                 (!runtime.Abilities.IsExecutionHidden && !SmokeField.BlocksSight(viewer.transform.position, transform.position)));
             if (worldCamera && bar.enabled) bar.transform.rotation = worldCamera.transform.rotation;
@@ -54,6 +56,7 @@ namespace BattleRoyaleX
             back.rectTransform.offsetMax = Vector2.zero;
 
             Image front = CreateImage(root.transform, "Fill", new Color(0.18f, 0.92f, 0.32f, 1f));
+            healthColor = front;
             fill = front.rectTransform;
             fill.anchorMin = Vector2.zero;
             fill.anchorMax = Vector2.one;

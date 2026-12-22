@@ -8,6 +8,7 @@ namespace BattleRoyaleX
         public string itemId;
         public string displayName;
         public ItemKind kind;
+        public Element element;
         public Sprite icon;
 
         [Header("Consumable Values")]

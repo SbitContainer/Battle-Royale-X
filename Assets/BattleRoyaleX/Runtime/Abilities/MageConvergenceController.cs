@@ -89,7 +89,7 @@ namespace BattleRoyaleX
 
         void Update()
         {
-            if (controller == null || slow == null) return;
+            if (controller == null || slow == null || slow.Cancelled || GetComponent<Hitbox>().Cancelled) return;
             if ((slow.transform.position - transform.position).sqrMagnitude > 0.75f * 0.75f) return;
             controller.CompleteCombo((slow.transform.position + transform.position) * 0.5f);
         }

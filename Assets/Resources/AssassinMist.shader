@@ -2,6 +2,8 @@ Shader "BattleRoyaleX/Assassin Mist"
 {
     Properties
     {
+        _Affinity ("Element", Color) = (0,0,0,0)
+
         [MainColor] _Color ("Tint", Color) = (1,1,1,1)
         _Opacity ("Opacity", Float) = 1
     }
@@ -21,9 +23,10 @@ Shader "BattleRoyaleX/Assassin Mist"
             struct Varyings { float4 positionCS:SV_POSITION; float4 color:COLOR; float2 uv:TEXCOORD0; float3 positionWS:TEXCOORD1; };
             CBUFFER_START(UnityPerMaterial)
                 float4 _Color; float _Opacity;
+            half4 _Affinity;
             CBUFFER_END
             Varyings Vert(Attributes v)
-            { Varyings o; o.positionCS=TransformObjectToHClip(v.positionOS.xyz); o.positionWS=TransformObjectToWorld(v.positionOS.xyz); o.color=v.color*_Color; o.uv=v.uv; return o; }
+            { Varyings o; o.positionCS=TransformObjectToHClip(v.positionOS.xyz); o.positionWS=TransformObjectToWorld(v.positionOS.xyz); o.color=v.color*_Color; o.uv=v.uv; o.color.rgb = lerp(o.color.rgb, _Affinity.rgb * max(o.color.r,max(o.color.g,o.color.b)), _Affinity.a); return o; }
             float Hash(float2 p)
             { float3 q=frac(float3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return frac((q.x+q.y)*q.z); }
             float Noise(float2 p)

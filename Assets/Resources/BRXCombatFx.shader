@@ -2,6 +2,8 @@ Shader "BattleRoyaleX/Combat FX"
 {
     Properties
     {
+        _Affinity ("Element", Color) = (0,0,0,0)
+
         _MainTex ("Texture", 2D) = "white" {}
         _Tint ("Tint", Color) = (1,1,1,1)
         _Mode ("Mode", Float) = 0
@@ -24,6 +26,7 @@ Shader "BattleRoyaleX/Combat FX"
             CBUFFER_START(UnityPerMaterial)
                 float4 _MainTex_ST, _Tint;
                 float _Mode, _Intensity;
+            half4 _Affinity;
             CBUFFER_END
             struct Attributes { float4 positionOS:POSITION; float3 normalOS:NORMAL; float2 uv:TEXCOORD0; float4 color:COLOR; };
             struct Varyings { float4 positionCS:SV_POSITION; float2 uv:TEXCOORD0; float4 color:COLOR; float3 normalWS:TEXCOORD1; float3 positionWS:TEXCOORD2; };
@@ -57,7 +60,7 @@ Shader "BattleRoyaleX/Combat FX"
                     c.rgb=lerp(float3(0.015,0.07,0.04),float3(0.13,0.5,0.23),n*n)*_Intensity;
                     c.rgb+=float3(0.08,0.45,0.22)*ripple*0.35;
                     c.a=edge*(0.67+n2*0.15)*_Tint.a;
-                    return c;
+                    c.rgb = lerp(c.rgb, _Affinity.rgb * max(c.r,max(c.g,c.b)), _Affinity.a); return c;
                 }
                 if (_Mode>0.5)
                 {
@@ -67,7 +70,7 @@ Shader "BattleRoyaleX/Combat FX"
                     c.a=_Tint.a*(_Mode>2.5 ? 0.18+rim*0.7 : 0.8);
                 }
                 c.rgb*=_Intensity;
-                return c;
+                c.rgb = lerp(c.rgb, _Affinity.rgb * max(c.r,max(c.g,c.b)), _Affinity.a); return c;
             }
             ENDHLSL
         }

@@ -26,8 +26,11 @@ namespace BattleRoyaleX
                 Mathf.Clamp01(Vector3.Distance(origin, transform.position) / range));
             hit.UpdatePacket(packet);
             // The narrow, fast arrow can cross an entire Hurtbox between physics frames.
-            foreach (Collider collider in Physics.OverlapCapsule(previousPosition, transform.position,
-                0.14f, ~0, QueryTriggerInteraction.Collide))
+            var contacts=Physics.OverlapCapsule(previousPosition, transform.position,
+                .14f, ~0, QueryTriggerInteraction.Collide);
+            foreach(var collider in contacts) hit.ResolveTravelContact(collider);
+            if (hit.Cancelled) return;
+            foreach (Collider collider in contacts)
             {
                 Hurtbox hurt = collider.GetComponent<Hurtbox>();
                 if (hurt == null || hurt.Owner == null || hit.Owner == null ||

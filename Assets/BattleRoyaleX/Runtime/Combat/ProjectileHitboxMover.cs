@@ -27,8 +27,10 @@ namespace BattleRoyaleX
             BoxCollider box = hit.GetComponent<BoxCollider>();
             Vector3 size = box != null ? box.size : Vector3.one * 0.3f;
             size.z += Vector3.Distance(from,to);
-            foreach (Collider collider in Physics.OverlapBox((from+to)*0.5f,size*0.5f,
-                Quaternion.LookRotation(direction),~0,QueryTriggerInteraction.Collide))
+            var hits=Physics.OverlapBox((from+to)*0.5f,size*0.5f,
+                Quaternion.LookRotation(direction),~0,QueryTriggerInteraction.Collide);
+            foreach (var collider in hits) hit.ResolveTravelContact(collider);
+            foreach (var collider in hits)
                 hit.TryResolveHurtbox(collider.GetComponent<Hurtbox>());
         }
     }

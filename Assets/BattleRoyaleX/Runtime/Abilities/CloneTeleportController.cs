@@ -107,7 +107,7 @@ namespace BattleRoyaleX
                 best = clone;
             }
             if (best == null) return false;
-            runtime.Motor.Teleport(best.transform.position);
+            runtime.Motor.TravelTo(best.transform.position);
             Cancel();
             return true;
         }

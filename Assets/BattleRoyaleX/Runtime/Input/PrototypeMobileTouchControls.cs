@@ -481,7 +481,9 @@ namespace BattleRoyaleX
             Vector2 drag = basicCurrent - basicStart;
             if (drag.magnitude >= AimThreshold)
                 player.Abilities.TryUse(AbilitySlot.BasicAttack, ResolveAimDirection(drag, AbilitySlot.BasicAttack));
-            else player.Abilities.TryUse(AbilitySlot.BasicAttack);
+            else if (player.Elements.Ranged) player.Abilities.TryUse(AbilitySlot.BasicAttack);
+            else player.Abilities.TryUse(AbilitySlot.BasicAttack, player.Abilities.AssistedDirection(
+                player.Definition.basicAttack,player.Motor.Facing));
         }
 
         void ShowCastFeedback(string text)
@@ -559,20 +561,10 @@ namespace BattleRoyaleX
         Vector3 ResolveAimDirection(Vector2 screenDrag, AbilitySlot slot)
         {
             if (screenDrag.magnitude >= AimThreshold) return ScreenVectorToWorld(screenDrag.normalized);
-            if (joystickMagnitude > 0.15f) return joystickWorldDirection;
-            if (slot != AbilitySlot.Defense &&
-                !(slot == AbilitySlot.BasicAttack && player.Definition != null &&
-                  player.Definition.characterClass == CharacterClass.Mage))
-            {
-                CharacterRuntime nearest = FindObjectsByType<CharacterRuntime>()
-                    .Where(c => c != player && c.TeamId != player.TeamId && c.Health != null && !c.Health.IsDead &&
-                        !c.Abilities.IsExecutionHidden && !SmokeField.BlocksSight(player.transform.position, c.transform.position))
-                    .OrderBy(c => (c.transform.position - player.transform.position).sqrMagnitude)
-                    .FirstOrDefault();
-                if (nearest != null && Vector3.Distance(nearest.transform.position, player.transform.position) <= 6f)
-                    return (nearest.transform.position - player.transform.position).normalized;
-            }
-            return player.Motor.Facing;
+            var fallback=joystickMagnitude>.15f ? joystickWorldDirection : player.Motor.Facing;
+            var skill=player.Abilities.GetAimDefinition(slot);
+            if (player.Elements.Ranged) return fallback;
+            return player.Abilities.AssistedDirection(skill,fallback);
         }
 
         Vector3 ScreenVectorToWorld(Vector2 screenDirection)
@@ -658,6 +650,12 @@ namespace BattleRoyaleX
             if (item.kind == ItemKind.Energy) return "ENERGIA";
             if (item.kind == ItemKind.CooldownRefresh) return "RECARGA";
             if (item.kind == ItemKind.Tactical && item.tacticalKind == TacticalKind.Smoke) return "FUMAÇA";
+            if (item.element != Element.None)
+            {
+                string kind = item.kind == ItemKind.Weapon ? "ARMA" : item.kind == ItemKind.Armor ? "DEF" :
+                    item.variationAbility ? "S" + (int)item.variationAbility.slot + (char)('A'+item.variationAbility.variantIndex) : "RUNA";
+                return kind + "\n" + ElementSet.Label(item.element);
+            }
             if (item.kind == ItemKind.Variation) return "RUNA\n" + ShortName(item.displayName.Replace("Runa: ", ""), 8);
             return ShortName(item.displayName, 9);
         }

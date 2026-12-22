@@ -38,14 +38,14 @@ namespace BattleRoyaleX
                 }
                 yield return null;
                 Debug.Log("[BR018] layout="+game.Map.Layout+" pickups="+FindObjectsByType<WorldPickup>().Length+" lives="+roster.Count(c=>c.Health.IsDead));
-                Check(Time.timeScale>0 && game.Map.Layout==layout && Enumerable.Range(0,9).Select(i=>game.Map.Tile(i).position).Distinct().Count()==9 &&
-                    Enumerable.Range(0,9).All(i=>game.Map.Tile(i).GetComponentsInChildren<ArcaneDemoObject>()
+                Check(Time.timeScale>0 && game.Map.Layout==layout && Enumerable.Range(0,RoyaleMap.Count).Select(i=>game.Map.Tile(i).position).Distinct().Count()==81 &&
+                    Enumerable.Range(0,RoyaleMap.Count).All(i=>game.Map.Tile(i).GetComponentsInChildren<ArcaneDemoObject>()
                         .Select(x=>x.kind).Distinct().Count()==6) &&
-                    FindObjectsByType<WorldPickup>().Length==26 && Enumerable.Range(0,4).Select(game.Home).Distinct().Count()==4,
-                    "BR018 nove regiões, seis interações por região, 26 itens e quatro entradas no mapa "+layout);
+                    FindObjectsByType<WorldPickup>().Length==324 && Enumerable.Range(0,4).Select(game.Home).Distinct().Count()==4,
+                    "BR018 nove regiões, seis interações por região, 324 itens e quatro entradas no mapa "+layout);
             }
             yield return new WaitForSeconds(1.4f);
-            CaptureArena015("br-mapa",new Vector3(0,110,-18),Vector3.zero,52);
+            CaptureArena015("br-mapa",new Vector3(0,330,-40),Vector3.zero,52);
             bool safe = true;
             for (int sector=0; sector<9; sector++)
             for (int setting=0; setting<4; setting++)
@@ -144,11 +144,14 @@ namespace BattleRoyaleX
                 var counts=bots.Select(b=>b.RoyaleActions).ToArray();
                 bool shot=false;
                 events.Clear();
-                float end=Time.time+15;
+                float end=Time.time+55;
                 while(Time.time<end)
                 {
                     yield return new WaitForSeconds(.05f);
                     for (int i=0;i<4;i++) arrived[i] |= bots[i].ReachedCenter;
+                    if ((shot || layout!=0) && Enumerable.Range(0,4).All(i=>i==layout ||
+                        (arrived[i] && bots[i].RoyaleActions>counts[i])) &&
+                        events.Any(e=>e.kind==CombatEventKind.Hit && e.value>0)) end=Mathf.Min(end,Time.time+2);
                     if(!shot && layout==0 && FindObjectsByType<RangedSkillRibbons>().FirstOrDefault(x=>x.name=="BasicImpact") is RangedSkillRibbons hit)
                     {
                         shot=true;
@@ -164,6 +167,7 @@ namespace BattleRoyaleX
                     events.Any(e=>e.kind==CombatEventKind.Hit && e.value>0), "BR018 três bots vão ao centro, usam habilidades e causam dano no mapa "+layout);
                 if (layout==1) CaptureArena015("br-centro",new Vector3(0,16,-13),Vector3.up,54);
             }
+            yield return TestElements020(game,controls);
         }
     }
 }

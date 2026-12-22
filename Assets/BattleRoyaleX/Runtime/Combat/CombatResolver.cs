@@ -109,6 +109,14 @@ namespace BattleRoyaleX
             bool aMagic = IsMagicLike(a.Packet.attackKind);
             bool bMagic = IsMagicLike(b.Packet.attackKind);
 
+            bool skillPair = a.Packet.ability && b.Packet.ability &&
+                a.Packet.ability.slot!=AbilitySlot.BasicAttack && b.Packet.ability.slot!=AbilitySlot.BasicAttack;
+            if (skillPair && a.Packet.damage>0 && b.Packet.damage>0 &&
+                a.Packet.attackKind!=AttackKind.Area && b.Packet.attackKind!=AttackKind.Area)
+            {
+                ResolveMagicCollision(a,b);
+                return;
+            }
             if (aPhysical && bPhysical && a.Packet.clashable && b.Packet.clashable)
             {
                 ResolvePhysicalClash(a, b);
@@ -182,12 +190,16 @@ namespace BattleRoyaleX
         static void ResolveMagicCollision(Hitbox a, Hitbox b)
         {
             Vector3 pos = (a.transform.position + b.transform.position) * 0.5f;
-            float radius = Mathf.Max(1f, Mathf.Max(a.Packet.explosionRadius, b.Packet.explosionRadius));
+            float radius = Mathf.Max(2.5f, Mathf.Max(a.Packet.explosionRadius, b.Packet.explosionRadius));
             float aoeDamage = (a.Packet.damage + b.Packet.damage) * 0.35f;
-            ApplyAreaDamage(pos, radius, aoeDamage, a.Packet, b.Packet);
-            CombatEvents.Raise(new CombatEventData(CombatEventKind.Clash, pos, a.Owner, b.Owner, aoeDamage));
+            // Cancel first: the second trigger and the travel sweep can arrive in this same tick.
             a.Cancel();
             b.Cancel();
+            // Retire projectile visuals at the contact, including fast arrows with a separate LateUpdate.
+            if (a.TryGetComponent<ProjectileHitboxMover>(out _)) Object.Destroy(a.gameObject);
+            if (b.TryGetComponent<ProjectileHitboxMover>(out _)) Object.Destroy(b.gameObject);
+            ApplyAreaDamage(pos, radius, aoeDamage, a.Packet, b.Packet);
+            CombatEvents.Raise(new CombatEventData(CombatEventKind.Clash, pos, a.Owner, b.Owner, aoeDamage, direction: Vector3.up*radius));
         }
 
         static bool TryPhysicalNullify(Hitbox physical, Hitbox magic)
@@ -210,13 +222,17 @@ namespace BattleRoyaleX
             foreach (Collider hit in hits)
             {
                 CharacterRuntime target = hit.GetComponentInParent<CharacterRuntime>();
-                if (target == null || damaged.Contains(target)) continue;
+                if (target == null || target.Health.IsDead || damaged.Contains(target)) continue;
                 damaged.Add(target);
                 DamagePacket incoming = sourceA != null && sourceA.TeamId != target.TeamId ? packetA : packetB;
-                if (ResolveAreaDefense(target, incoming.source, incoming.ability, damage, center, out float areaDamage)) continue;
+                // Average both elemental contributions before a single defense roll per victim.
+                float Factor(DamagePacket p) => (1+p.elementBonus)*(1-target.Elements.Resistance(p.element));
+                float adjusted = damage*(packetA.damage*Factor(packetA)+packetB.damage*Factor(packetB)) /
+                    Mathf.Max(.001f,packetA.damage+packetB.damage);
+                if (ResolveAreaDefense(target, incoming.source, incoming.ability, adjusted, center, out float areaDamage,true)) continue;
                 bool died = ApplyDamage(target, areaDamage);
-                CombatEvents.Raise(new CombatEventData(CombatEventKind.Hit, center, sourceA, target, areaDamage));
-                if (died) RaiseDeath(sourceA ?? sourceB, target, center, null,
+                CombatEvents.Raise(new CombatEventData(CombatEventKind.Hit, center, incoming.source, target, areaDamage));
+                if (died) RaiseDeath(incoming.source, target, center, null,
                     target.transform.position - center);
             }
         }
@@ -256,7 +272,7 @@ namespace BattleRoyaleX
         }
 
         static bool ResolveAreaDefense(CharacterRuntime target, CharacterRuntime source, AbilityDefinition ability, float damage,
-            Vector3 center, out float result)
+            Vector3 center, out float result, bool scaled=false)
         {
             result = damage;
             if (ability == null)
@@ -265,6 +281,7 @@ namespace BattleRoyaleX
                 return false;
             }
             DamagePacket packet = new DamagePacket(source, ability, target.transform.position - center) { damage = damage };
+            if (scaled) { packet.elementBonus=0; packet.element=Element.None; }
             CombatOutcome outcome = target.Defense.ResolveIncoming(packet, out result);
             if (result > 0f) return false;
             CombatEventKind kind = outcome == CombatOutcome.Nullified ? CombatEventKind.Nullify :

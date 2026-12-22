@@ -1,5 +1,9 @@
 # Continuação do Battle Royale X
 
+## Mapa e conjuntos — BRX-ROYALE-020 (22/12/2026)
+
+[Regras, parâmetros e limites](engenharia/tarefas/BRX-ROYALE-020.md) e [vídeo comentado](engenharia/evidencias/BRX-ROYALE-020/combate.mp4). Royale de 270 × 270 m, 324 pontos renováveis, conjuntos ofensivo e defensivo, mira corpo a corpo, colisões de habilidades e Guarda esférica. Toque em PEGAR e depois no item. MENU / SKILLS mostra os encaixes. [Matriz](TEST_RESULTS_LAB_001.md) 456/456 e 48/48 verificações visuais. Próxima validação física pendente. O APK 21 publicado é anterior a estas mudanças.
+
 ## APK 21 publicado — BRX-RELEASE-019 (22/12/2026)
 
 **0.9.21-lab, código 21** disponível pelo botão ATUALIZAÇÃO e no [GitHub](https://github.com/SbitContainer/Battle-Royale-X/releases/tag/android-lab-21). Confirmados os três downloads públicos e o catálogo consultado pelo jogo. A partida abre com três bots e troca de classe em MENU / SKILLS. [Conferência e limites](engenharia/tarefas/BRX-RELEASE-019.md) e [recibo](engenharia/releases/android-lab-21.json). Atualização 20 → 21 no aparelho, toque, desempenho e equilíbrio **AGUARDANDO_VALIDACAO**.

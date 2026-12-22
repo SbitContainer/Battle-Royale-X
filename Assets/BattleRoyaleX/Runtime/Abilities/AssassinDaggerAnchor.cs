@@ -27,6 +27,7 @@ namespace BattleRoyaleX
             projectileIdentity.direction = Direction; projectileIdentity.speed = ability.projectileSpeed;
             gameObject.AddComponent<ProjectileInteractionState>();
             var visuals = gameObject.AddComponent<AssassinDaggersPresentation>(); visuals.Configure(1, 0f);
+            ElementAura.Tint(gameObject,source,ability);
             transform.rotation = Quaternion.LookRotation(Direction);
         }
 
@@ -44,6 +45,8 @@ namespace BattleRoyaleX
             Array.Sort(contacts, (a, b) => a.distance.CompareTo(b.distance));
             foreach (RaycastHit contact in contacts)
             {
+                hit.ResolveTravelContact(contact.collider);
+                if (hit.Cancelled) { Cancel(); return; }
                 var actor = contact.collider.GetComponentInParent<CharacterRuntime>();
                 if (actor == owner || actor != null && actor.TeamId == owner.TeamId) continue;
                 Hurtbox hurt = contact.collider.GetComponent<Hurtbox>();

@@ -48,6 +48,7 @@ namespace BattleRoyaleX
 
         public CombatOutcome ResolveIncoming(DamagePacket packet, out float damageAfterDefense)
         {
+            packet.damage *= (1f + packet.elementBonus) * (1f - runtime.Elements.Resistance(packet.element));
             damageAfterDefense = packet.damage;
             if (runtime.Abilities.TryWarriorProtection(packet, out damageAfterDefense, out CombatOutcome warriorOutcome)) return warriorOutcome;
             if (runtime.Abilities.TryRepelWithDaggers(packet))

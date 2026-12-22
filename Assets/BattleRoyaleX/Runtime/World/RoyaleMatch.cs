@@ -99,7 +99,10 @@ namespace BattleRoyaleX
             SmokeVisibility.LocalPlayer = Human;
             rig.targetA = Human.transform;
             rig.targetB = null;
-            rig.minDistance = rig.maxDistance = 19f;
+            rig.minDistance = rig.maxDistance = 17.8f;
+            rig.pitch = 63f;
+            rig.yaw = 0;
+            rig.followSharpness = .21f;
             rig.SnapToTarget();
             return true;
         }
@@ -124,7 +127,7 @@ namespace BattleRoyaleX
             {
                 bool diagonal = direction.sqrMagnitude > 1.5f;
                 homes[i] = Vector3.up + Quaternion.Euler(0, 90 * (i - playerIndex), 0) *
-                    (direction * (diagonal ? 39f : 38f));
+                    (direction * (diagonal ? 129f : 128f));
                 lives[i] = 0;
                 reviveAt[i] = 0;
                 var actor = actors[i];
@@ -147,8 +150,8 @@ namespace BattleRoyaleX
             for (int step = 0; respawn && step < 11; step++)
             {
                 Vector3 point = home + tangent * (((step + 1) / 2) * (step % 2 == 0 ? 3f : -3f));
-                point.x = Mathf.Clamp(point.x, -42, 42);
-                point.z = Mathf.Clamp(point.z, -42, 42);
+                point.x = Mathf.Clamp(point.x, -132, 132);
+                point.z = Mathf.Clamp(point.z, -132, 132);
                 if (Physics.CheckCapsule(point, point + Vector3.up * .65f, .56f, ~0, QueryTriggerInteraction.Ignore)) continue;
                 bool free = true;
                 foreach (var other in actors)
@@ -210,6 +213,7 @@ namespace BattleRoyaleX
                         if (actor.Definition.GetVariant(key, v) == actor.Abilities.GetEquipped(key)) current = v;
                     int stride = (i + slot) % 2 + 1;
                     actor.Abilities.EquipVariation(actor.Definition.GetVariant(key, (current + stride) % 3));
+                    actor.Elements.SetRune(key,(Element)Random.Range(1,5));
                 }
             }
             Place(i);

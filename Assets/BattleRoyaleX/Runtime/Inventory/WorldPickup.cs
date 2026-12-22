@@ -8,10 +8,11 @@ namespace BattleRoyaleX
     {
         public ItemDefinition item;
         public ChoicePickupGroup choiceGroup;
+        internal RoyaleMap refill;
         internal RoyaleMap adaptiveMap;
         internal int adaptiveIndex;
         ItemDefinition Resolve(CharacterRuntime character) =>
-            adaptiveMap ? adaptiveMap.Resolve(character.Definition.characterClass, adaptiveIndex) : item;
+            adaptiveMap ? adaptiveMap.Item(adaptiveIndex,item.element,(int)character.Definition.characterClass) : item;
 
         Transform visual;
         TextMesh label;
@@ -25,10 +26,23 @@ namespace BattleRoyaleX
             if (collider != null) collider.isTrigger = true;
         }
 
-        void Start() => BuildPresentation();
+        void Start()
+        {
+            if (!refill) BuildPresentation();
+        }
 
         void Update()
         {
+            if (refill && SmokeVisibility.LocalPlayer)
+            {
+                var distance = (SmokeVisibility.LocalPlayer.transform.position-transform.position).sqrMagnitude;
+                if (distance > 26*26)
+                {
+                    if (label && label.gameObject.activeSelf) label.gameObject.SetActive(false);
+                    return;
+                }
+                if (!visual) BuildPresentation();
+            }
             if (visual != null)
             {
                 visual.localPosition = Vector3.up * (0.42f + Mathf.Sin(Time.time * 2.6f + transform.position.x) * 0.10f);
@@ -60,6 +74,7 @@ namespace BattleRoyaleX
             var resolved = Resolve(character);
             if (!character.Inventory.TryAdd(resolved)) return false;
             collected = true;
+            if (refill) refill.Collected(this);
             CombatEvents.Raise(new CombatEventData(CombatEventKind.ItemPickup, transform.position, character, character,
                 item: resolved));
             if (choiceGroup != null) choiceGroup.Choose(this);
@@ -72,8 +87,8 @@ namespace BattleRoyaleX
             if (character == null) return null;
             float maxSqr = radius * radius;
             return FindObjectsByType<WorldPickup>(FindObjectsSortMode.None)
-                .Where(pickup => pickup != null && pickup.CanCollect(character) &&
-                    (pickup.transform.position - character.transform.position).sqrMagnitude <= maxSqr)
+                .Where(pickup => pickup != null &&
+                    (pickup.transform.position - character.transform.position).sqrMagnitude <= maxSqr && pickup.CanCollect(character))
                 .OrderBy(pickup => (pickup.transform.position - character.transform.position).sqrMagnitude)
                 .FirstOrDefault();
         }
@@ -102,6 +117,18 @@ namespace BattleRoyaleX
             CreatePedestal(color);
             if (item != null && item.kind == ItemKind.Heal) CreatePotion(color);
             else if (item != null && item.kind == ItemKind.Tactical) CreateGrenade(color);
+            else if (item && item.kind == ItemKind.Weapon)
+            {
+                Primitive("Lâmina",PrimitiveType.Cube,visual,Vector3.up*.37f,new Vector3(.14f,.75f,.07f),color);
+                Primitive("Guarda",PrimitiveType.Cube,visual,Vector3.zero,new Vector3(.49f,.09f,.12f),Color.white);
+                Primitive("Cabo",PrimitiveType.Cylinder,visual,Vector3.down*.11f,new Vector3(.1f,.12f,.1f),color);
+            }
+            else if (item && item.kind == ItemKind.Armor)
+            {
+                Primitive("Peitoral",PrimitiveType.Cube,visual,Vector3.up*.23f,new Vector3(.43f,.6f,.21f),color);
+                for(int side=-1;side<=1;side+=2)
+                    Primitive("Ombreira",PrimitiveType.Sphere,visual,new Vector3(side*.29f,.44f,0),Vector3.one*.29f,color*.78f);
+            }
             else if (item != null && item.kind == ItemKind.Variation) CreateRune(color);
             else if (item != null && item.kind == ItemKind.BackpackUpgrade) CreateBackpack(color);
             else CreateOrb(color);
@@ -218,6 +245,7 @@ namespace BattleRoyaleX
         public static Color ColorFor(ItemDefinition definition)
         {
             if (definition == null) return Color.white;
+            if (definition.element!=Element.None) return ElementSet.Tint(definition.element);
             if (definition.kind == ItemKind.Variation && definition.variationAbility != null)
             {
                 Color classColor = definition.variationAbility.requiredClass == CharacterClass.Assassin

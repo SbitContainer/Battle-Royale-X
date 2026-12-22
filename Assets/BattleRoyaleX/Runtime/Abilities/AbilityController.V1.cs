@@ -172,6 +172,20 @@ namespace BattleRoyaleX
             go.AddComponent<ArcherArrowRain>().Configure(runtime, ability);
         }
 
+        internal Vector3 AssistedDirection(AbilityDefinition skill, Vector3 fallback)
+        {
+            if (!skill || skill.abilityId=="Archer_S1_B" || AbilityAimSolution.IsSelfCentered(skill)) return fallback;
+            float range = Mathf.Max(skill.range,skill.pursuitAcquireRange);
+            if (skill.slot!=AbilitySlot.BasicAttack) range=Mathf.Max(range,skill.movementDistance);
+            if (skill.behavior==AbilityBehavior.HuntSequence || skill.behavior==AbilityBehavior.ExecutionStrike)
+                range=skill.huntAcquireRange;
+            var target=FindNearestVisibleTarget(range+.35f);
+            if (!target) return fallback;
+            var delta=target.transform.position-transform.position;
+            delta.y=0;
+            return delta.sqrMagnitude>.001f ? delta.normalized : fallback;
+        }
+
         CharacterRuntime FindNearestVisibleTarget(float range)
         {
             CharacterRuntime best = null;
@@ -185,6 +199,9 @@ namespace BattleRoyaleX
                 offset.y = 0f;
                 float distance = offset.sqrMagnitude;
                 if (distance >= bestDistance) continue;
+                if (!runtime.Elements.Ranged && Physics.Raycast(transform.position + Vector3.up*.4f, offset.normalized,
+                    out var wall, Mathf.Sqrt(distance), ~0, QueryTriggerInteraction.Ignore) &&
+                    !wall.collider.GetComponentInParent<CharacterRuntime>()) continue;
                 bestDistance = distance;
                 best = candidate;
             }

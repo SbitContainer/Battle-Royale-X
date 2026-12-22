@@ -6,6 +6,8 @@ namespace BattleRoyaleX
     {
         public CharacterRuntime source;
         public AttackKind attackKind;
+        public Element element;
+        public float elementBonus;
         public float damage;
         public float knockback;
         public bool clashable;
@@ -29,6 +31,9 @@ namespace BattleRoyaleX
         {
             this.source = source;
             this.ability = ability;
+            element = source && source.Elements ? source.Elements.Rune(ability.slot) : Element.None;
+            elementBonus = source && source.Elements && ability.slot != source.Elements.DefenseSlot ?
+                source.Elements.Bonus(element) : 0;
             isCounter = false;
             attackKind = ability.attackKind;
             damage = ability.damage * (source != null ? source.Modifiers.damageMultiplier : 1f);

@@ -1,6 +1,9 @@
 Shader "BattleRoyaleX/ArcaneGlow"
 {
-    Properties { _Shape ("Shape: glow or ribbon", Float) = 0 }
+    Properties
+    {
+        _Affinity ("Element", Color) = (0,0,0,0)
+        _Shape ("Shape: glow or ribbon", Float) = 0 }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent" "RenderType"="Transparent" }
@@ -17,10 +20,11 @@ Shader "BattleRoyaleX/ArcaneGlow"
             struct Varyings { float4 positionCS:SV_POSITION; half4 color:COLOR; float2 uv:TEXCOORD0; };
             CBUFFER_START(UnityPerMaterial)
             float _Shape;
+            half4 _Affinity;
             CBUFFER_END
             Varyings vert(Attributes v)
             {
-                Varyings o; o.positionCS=TransformObjectToHClip(v.positionOS.xyz); o.color=v.color; o.uv=v.uv; return o;
+                Varyings o; o.positionCS=TransformObjectToHClip(v.positionOS.xyz); o.color=v.color; o.uv=v.uv; o.color.rgb = lerp(o.color.rgb, _Affinity.rgb * max(o.color.r,max(o.color.g,o.color.b)), _Affinity.a); return o;
             }
             half4 frag(Varyings i):SV_Target
             {

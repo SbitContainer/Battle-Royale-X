@@ -174,8 +174,18 @@ namespace BattleRoyaleX
             }
         }
 
-        internal Mesh BuildDistrict()
+        internal Mesh BuildDistrict(bool royale=false)
         {
+            if (royale)
+            {
+                for(int side=-1;side<=1;side+=2)
+                for(int tuft=0;tuft<24;tuft++)
+                {
+                    var foot=new Vector3(Range(5.8f,10.1f),0,Range(-5.55f,-2.52f))*side;
+                    if(tuft%4==0) Tier(foot,.37f,.31f,Range(.24f,.53f),.57f,stone*.82f,6);
+                    Fern(foot,Range(.52f,1.18f));
+                }
+            }
             // Keep the cardinal and diagonal approaches clear, even after quarter turns.
             Cover(new Vector3(-8,0,4),1.8f,1.5f);
             Cover(new Vector3(8,0,-4),1.8f,1.5f);

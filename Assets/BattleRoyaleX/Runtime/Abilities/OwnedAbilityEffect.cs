@@ -15,7 +15,9 @@ namespace BattleRoyaleX
 
         void Start()
         {
-            if (Ability == null || Ability.visualProfile == null) return;
+            if (Ability == null) return;
+            if (Owner && Owner.gameObject!=gameObject) ElementAura.Tint(gameObject,Owner,Ability);
+            if (Ability.visualProfile == null) return;
             // Travessia has a physical dagger presentation; don't overlay the legacy rune projectile.
             if (Ability.behavior == AbilityBehavior.DaggerTeleport && GetComponent<AssassinDaggersPresentation>() != null) return;
             AbilityVisualProfile profile = Ability.visualProfile;
@@ -26,6 +28,7 @@ namespace BattleRoyaleX
             GameObject prefab = projectile ? profile.projectilePrefab : field ? profile.areaPrefab : null;
             if (prefab == null) return;
             GameObject visual = Instantiate(prefab, transform);
+            ElementAura.Tint(visual, Owner, Ability);
             visual.name = "AbilityPresentation";
             visual.transform.localPosition = Vector3.zero;
             visual.transform.localRotation = Quaternion.identity;

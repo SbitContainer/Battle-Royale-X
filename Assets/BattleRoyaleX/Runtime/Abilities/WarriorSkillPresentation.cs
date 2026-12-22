@@ -31,7 +31,7 @@ namespace BattleRoyaleX
         Material faceMaterial, shieldFaceMaterial, edgeMaterial, glowMaterial, streakMaterial;
         Color energy;
 
-        public void Begin(CharacterRuntime source, Kind effect, float lifetime, float size, float initialPhase, bool followOwner)
+        public void Begin(CharacterRuntime source, Kind effect, float lifetime, float size, float initialPhase, bool followOwner, AbilitySlot? castSlot=null)
         {
             owner=source; kind=effect; duration=Mathf.Max(.05f,lifetime); radius=Mathf.Max(.12f,size);
             phase=initialPhase; follow=followOwner; started=Time.time;
@@ -114,6 +114,13 @@ namespace BattleRoyaleX
                 Reference(move!=null&&move.variantIndex==2?9:8);
             }
             UpdateVisuals(0);
+            AbilitySlot slot = effect switch {
+                Kind.Slash => AbilitySlot.BasicAttack,
+                Kind.Aura or Kind.Absorb or Kind.Shields or Kind.DefenseImpact => AbilitySlot.Skill1,
+                Kind.Charge or Kind.FlyingShield => AbilitySlot.Skill2,
+                _ => AbilitySlot.Ultimate
+            };
+            if (source) ElementAura.Tint(visualRoot.gameObject, source.Elements.Rune(castSlot ?? slot));
         }
 
         Material Material(Shader shader,string label)

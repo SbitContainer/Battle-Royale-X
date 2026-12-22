@@ -26,7 +26,8 @@ namespace BattleRoyaleX
 
         public Vector3 Facing => facing;
         public bool IsDashing => dashing;
-        public float MovementAmount => smoothedMovement.magnitude;
+        // Drive the walk blend from actual travel, including sliding and stops against solid walls.
+        public float MovementAmount { get; private set; }
 
         void Awake()
         {
@@ -48,12 +49,14 @@ namespace BattleRoyaleX
         // Normal thumb-stick release intentionally keeps the short deceleration in Update.
         public void StopMovementImmediately()
         {
+            MovementAmount = 0;
             movementInput = Vector3.zero;
             smoothedMovement = Vector3.zero;
         }
 
         void Update()
         {
+            MovementAmount = 0;
             if (runtime == null || runtime.State == null || !controller.enabled || runtime.Health.IsDead || runtime.State.MovementLocked || dashing) return;
 
             float speed = runtime.Definition != null ? runtime.Definition.moveSpeed : 5f;
@@ -62,7 +65,11 @@ namespace BattleRoyaleX
             float blend = 1f - Mathf.Exp(-response * Time.deltaTime);
             smoothedMovement = Vector3.Lerp(smoothedMovement, movementInput, blend);
             if (smoothedMovement.sqrMagnitude < 0.0001f) smoothedMovement = Vector3.zero;
+            Vector3 previous = transform.position;
             controller.Move(smoothedMovement * speed * Time.deltaTime);
+            Vector3 travel = transform.position-previous;
+            travel.y=0;
+            MovementAmount=Mathf.Clamp01(travel.magnitude/Mathf.Max(.0001f,speed*Time.deltaTime));
 
             if (smoothedMovement.sqrMagnitude > 0.0025f && !runtime.Abilities.IsActionBusy &&
                 !runtime.Abilities.IsComboInProgress && !runtime.Defense.IsActive)
@@ -167,6 +174,19 @@ namespace BattleRoyaleX
                 if (other != null && other != controller && controller != null)
                     Physics.IgnoreCollision(controller, other, false);
             ignoredDuringDash = null;
+        }
+
+        public void TravelTo(Vector3 destination)
+        {
+            var delta = destination-transform.position;
+            delta.y = 0;
+            float length = delta.magnitude;
+            if (length < .001f) return;
+            Vector3 dir = delta / length;
+            foreach (var hit in Physics.SphereCastAll(transform.position + Vector3.up*.3f,
+                controller.radius,dir,length,~0,QueryTriggerInteraction.Ignore))
+                if (!hit.collider.GetComponentInParent<CharacterRuntime>()) length=Mathf.Min(length,Mathf.Max(0,hit.distance-.06f));
+            Teleport(transform.position+dir*length);
         }
 
         public void Teleport(Vector3 worldPosition)

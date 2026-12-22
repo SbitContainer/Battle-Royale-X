@@ -45,6 +45,7 @@ namespace BattleRoyaleX
                 CharacterClass.Mage => new Color(.12f,.72f,1),
                 _ => new Color(.35f,1,.52f)
             };
+            if (hit.source.Elements.Weapon!=Element.None) fx.tint=ElementSet.Tint(hit.source.Elements.Weapon);
             fx.scale = role == CharacterClass.Warrior ? 1.12f : .87f;
         }
 
@@ -140,6 +141,8 @@ namespace BattleRoyaleX
                 case "Archer_S1_C": case "Archer_Ult_B": tint = new Color(.08f, .95f, .72f); break;
             }
 
+            if (source && skill && source.Elements.Rune(skill.slot)!=Element.None)
+                tint = ElementSet.Tint(source.Elements.Rune(skill.slot));
             lanes = count;
             vertices = new Vector3[count * (Steps + 1) * 2];
             colors = new Color32[vertices.Length];

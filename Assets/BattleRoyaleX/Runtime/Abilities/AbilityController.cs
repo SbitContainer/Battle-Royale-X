@@ -15,6 +15,7 @@ namespace BattleRoyaleX
         float returnExpiresAt;
         bool comboInProgress;
         bool comboQueued;
+        Vector3 queuedFacing;
         float comboQueueOpensAt;
         float comboQueueClosesAt;
         float comboCounterBonus;
@@ -202,11 +203,13 @@ namespace BattleRoyaleX
             if (comboInProgress)
             {
                 if (Time.time < comboQueueOpensAt || Time.time > comboQueueClosesAt || comboQueued) return false;
+                queuedFacing = hasDirection ? worldDirection : AssistedDirection(ability,runtime.Motor.Facing);
                 comboQueued = true;
                 return true;
             }
             if (!runtime.Energy.TrySpend(ability.energyCost)) return false;
-            if (hasDirection) runtime.Motor.FaceDirection(worldDirection);
+            if (!hasDirection) worldDirection=AssistedDirection(ability,runtime.Motor.Facing);
+            runtime.Motor.FaceDirection(worldDirection);
             runtime.Defense.Deactivate();
             comboCounterBonus = ConsumeCounterBonus();
             comboRoutine = StartCoroutine(ExecuteBasicCombo(ability));
@@ -242,6 +245,7 @@ namespace BattleRoyaleX
                 yield return new WaitForSeconds(recovery);
                 runtime.State.SetActionRecovery(false);
                 if (!comboQueued || step == ability.comboSteps) break;
+                runtime.Motor.FaceDirection(queuedFacing);
             }
             comboCounterBonus = 0f;
             comboCounterKnockback = 0f;
@@ -460,7 +464,7 @@ namespace BattleRoyaleX
                     while (runtime.Motor.IsDashing && !runtime.Health.IsDead) yield return null;
                     break;
                 case AbilityBehavior.SmokeEscape:
-                    SmokeField.Spawn(transform.position, ability.smokeRadius, ability.smokeDuration, true);
+                    ElementAura.Tint(SmokeField.Spawn(transform.position, ability.smokeRadius, ability.smokeDuration, true).gameObject,runtime,ability);
                     break;
                 case AbilityBehavior.Dash:
                 case AbilityBehavior.DashThrough:
@@ -663,8 +667,10 @@ namespace BattleRoyaleX
                     sweep.transform.position = to;
                     CharacterController ownController = GetComponent<CharacterController>();
                     float skin = ownController != null ? ownController.skinWidth : 0.08f;
-                    foreach (Collider collider in Physics.OverlapCapsule(from + Vector3.up, to + Vector3.up,
-                        Mathf.Max(0.35f, ability.width * 0.5f) + skin * 2f, ~0, QueryTriggerInteraction.Collide))
+                    var collisions=Physics.OverlapCapsule(from + Vector3.up, to + Vector3.up,
+                        Mathf.Max(0.35f, ability.width * 0.5f) + skin * 2f, ~0, QueryTriggerInteraction.Collide);
+                    foreach(var collider in collisions) sweep.ResolveTravelContact(collider);
+                    foreach(var collider in collisions)
                         sweep.TryResolveHurtbox(collider.GetComponent<Hurtbox>());
                 }, destination);
         }

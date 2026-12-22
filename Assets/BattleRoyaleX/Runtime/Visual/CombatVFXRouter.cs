@@ -18,6 +18,8 @@ namespace BattleRoyaleX
         void OnCombatEvent(CombatEventData data)
         {
             RangedSkillRibbons.BasicImpact(data);
+            if (data.kind==CombatEventKind.Clash && data.ability==null && data.direction.y>=2.5f)
+                ElementAura.Shock(data.position,data.direction.y);
             if (PresentAssassin(data)) return;
             RangedSkillRibbons.Present(data);
             CharacterRuntime defender=data.kind==CombatEventKind.Block?data.target:
@@ -77,9 +79,10 @@ namespace BattleRoyaleX
                         new Vector3(data.position.x, 0.07f, data.position.z), Quaternion.identity);
                     foreach (ParticleSystem particles in wave.GetComponentsInChildren<ParticleSystem>())
                         particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                    ElementAura.Tint(wave,data.source,data.ability);
                     wave.AddComponent<ExpandingImpactPresentation>().radius = Mathf.Max(1f, data.ability.explosionRadius);
                 }
-                Spawn(abilityProfile.impactPrefab, data.position, 2.2f, 0.8f);
+                Spawn(data, abilityProfile.impactPrefab, data.position, 2.2f, 0.8f);
                 return;
             }
             if (abilityProfile != null && (data.kind == CombatEventKind.AbilityAttack ||
@@ -93,6 +96,7 @@ namespace BattleRoyaleX
                 {
                     GameObject flames = Instantiate(abilityProfile.areaPrefab,
                         new Vector3(data.position.x, 0.07f, data.position.z), Quaternion.identity);
+                    ElementAura.Tint(flames,data.source,data.ability);
                     flames.AddComponent<ExpandingImpactPresentation>().radius =
                         Mathf.Max(0.5f, data.ability.explosionRadius);
                     return;
@@ -112,7 +116,7 @@ namespace BattleRoyaleX
                 Vector3 position = groundArea ? new Vector3(data.position.x, 0.06f, data.position.z) :
                     data.position + abilityProfile.castOffset;
                 float scale = groundArea ? Mathf.Max(0.5f, data.ability.explosionRadius) : abilityProfile.visualScale * titanScale;
-                Spawn(cast, position, scale, abilityProfile.fallbackLifetime);
+                Spawn(data, cast, position, scale, abilityProfile.fallbackLifetime);
                 if (abilityProfile.castClip != null) AudioSource.PlayClipAtPoint(abilityProfile.castClip, data.position);
                 return;
             }
@@ -166,14 +170,15 @@ namespace BattleRoyaleX
                     break;
             }
 
-            Spawn(prefab, data.position, 1f, defaultLifetime);
+            Spawn(data, prefab, data.position, 1f, defaultLifetime);
             if (clip != null) AudioSource.PlayClipAtPoint(clip, data.position);
         }
 
-        void Spawn(GameObject prefab, Vector3 position, float scale, float lifetime)
+        void Spawn(CombatEventData data, GameObject prefab, Vector3 position, float scale, float lifetime)
         {
             if (prefab == null) return;
             GameObject instance = Instantiate(prefab, position, Quaternion.identity);
+            ElementAura.Tint(instance, data.source, data.ability);
             instance.transform.localScale *= Mathf.Max(0.01f, scale);
             Destroy(instance, Mathf.Max(0.05f, lifetime));
         }
@@ -187,7 +192,7 @@ namespace BattleRoyaleX
             float phase = data.ability.behavior == AbilityBehavior.WarriorGroundField ? 1f :
                 data.ability.behavior == AbilityBehavior.WarriorGroundWaves ? 2f : 0f;
             if(kind==WarriorSkillPresentation.Kind.Slash)phase=Mathf.Clamp(Mathf.RoundToInt(data.value)-1,0,2);
-            instance.AddComponent<WarriorSkillPresentation>().Begin(data.source, kind, lifetime, radius, phase, follow);
+            instance.AddComponent<WarriorSkillPresentation>().Begin(data.source, kind, lifetime, radius, phase, follow, data.ability.slot);
         }
 
         bool PresentAssassin(CombatEventData data)
@@ -234,6 +239,7 @@ namespace BattleRoyaleX
             if (direction.sqrMagnitude > .001f) instance.transform.rotation = Quaternion.LookRotation(direction);
             instance.AddComponent<OwnedAbilityEffect>().Configure(data.source, null);
             instance.AddComponent<AssassinReferenceVfx>().Begin(style, lifetime, radius);
+            ElementAura.Tint(instance, data.source, data.ability);
             Destroy(instance, lifetime);
             if (follow) instance.AddComponent<AssassinVisualAttachment>().Initialize(data.source);
             if (cast && data.ability.visualProfile != null && data.ability.visualProfile.castClip != null)
@@ -253,6 +259,7 @@ namespace BattleRoyaleX
             marker.transform.position = owner.Abilities.PreviewAimPoint(AbilitySlot.Movement, owner.Motor.Facing, true, 1f);
             marker.AddComponent<OwnedAbilityEffect>().Configure(owner, null);
             marker.AddComponent<AssassinReferenceVfx>().Begin(5, ability.returnWindow, .6f);
+            ElementAura.Tint(marker, owner, ability);
             Destroy(marker, ability.returnWindow);
             while (marker != null && owner != null && !owner.Health.IsDead &&
                 owner.Abilities.GetEquipped(AbilitySlot.Movement) == ability && owner.Abilities.CanRecast(AbilitySlot.Movement)) yield return null;

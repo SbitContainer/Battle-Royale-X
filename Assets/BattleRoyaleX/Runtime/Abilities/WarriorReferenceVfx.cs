@@ -151,13 +151,17 @@ namespace BattleRoyaleX
                     vertices[at]=new Vector3(Mathf.Sin(a)*Mathf.Cos(b)*1.3f,Mathf.Sin(b)*1.6f,Mathf.Cos(a)*Mathf.Cos(b)*1.3f);
                 }
                 else
-                {float a=(u-.5f)*Mathf.PI*.72f;vertices[at]=new Vector3(Mathf.Sin(a)*.9f,v*1.65f-.73f,.8f+(1-Mathf.Cos(a))*.25f);}
+                {
+                      float a=u*Mathf.PI*2, b=(v-.5f)*Mathf.PI;
+                      vertices[at]=new Vector3(Mathf.Sin(a)*Mathf.Cos(b)*1.38f,
+                          Mathf.Sin(b)*1.48f+.22f,Mathf.Cos(a)*Mathf.Cos(b)*1.38f);
+                  }
                 colors[at]=Color.white;uv[at]=new Vector2(u,v);
                 if(row==rows||column==columns)continue;
                 int next=at+columns+1,tri=(row*columns+column)*6;
                 triangles[tri]=at;triangles[tri+1]=next;triangles[tri+2]=at+1;triangles[tri+3]=at+1;triangles[tri+4]=next;triangles[tri+5]=next+1;
             }
-            var mesh=new Mesh{name=dome?"Blue hex hemisphere":"Curved blue gold shield",vertices=vertices,colors=colors,uv=uv,triangles=triangles};
+            var mesh=new Mesh{name=dome?"Blue hex hemisphere":"Guard full sphere",vertices=vertices,colors=colors,uv=uv,triangles=triangles};
             mesh.RecalculateNormals();mesh.RecalculateBounds();meshes.Add(mesh);MeshObject(mesh.name,mesh,shieldMaterial);
             if(dome)AddRibbon(1,.065f,0,new Color(1f,.78f,.31f,.75f));
         }
