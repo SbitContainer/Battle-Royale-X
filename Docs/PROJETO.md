@@ -2,8 +2,8 @@
 
 Inventário local de 03/10/2026. Este documento aplica o kit de engenharia ao laboratório existente; não modifica regras de combate.
 
-- Raiz: `C:/Users/netor/OneDrive/Desktop/Battle Royale X`, contendo Assets, Packages e ProjectSettings.
-- Git: `main`, HEAD observado `d2b0b067fe7613523c1d740351699f7a7fe63d9c`, origin `https://github.com/SbitContainer/Battle-Royale-X.git`. Árvore já continha alterações e arquivos não rastreados. Não foi feito fetch; alinhamento com remoto não comprovado.
+- A [migração de 22/12/2026](engenharia/tarefas/BRX-LOCAL-016.md) definiu `C:/dev/Battle-Royale-X` como raiz local do projeto Unity, com Assets, Packages e ProjectSettings. O projeto do Hub se chama Battle-Royale-X.
+- O clone local usa `main` de `https://github.com/SbitContainer/Battle-Royale-X.git`. A fonte do APK 20 local corresponde a `3da4a6e`, confirmada em origin. Os registros e binários de build ficam em Builds/Releases fora do Git.
 - Engine: `ProjectSettings/ProjectVersion.txt` fixa Unity 6000.6.1f1; `Packages/manifest.json` declara URP 17.6.0, Input System 1.20.0 e Test Framework 1.8.0. Não atualizar versões nesta adoção.
 - Produto: laboratório local 2.5D, Guerreiro, Assassino, Mago e Arqueiro, bot, variantes A/B/C, inventário/loot e apresentação URP. Android é a plataforma física de teste; Editor é outra camada.
 - Android: pacote `com.sbitcontainer.battleroyalex.prototype`. Última entrega documentada: 0.9.19-lab, versionCode 19, publicada em 31/10/2026 local, registro `engenharia/releases/android-lab-19.json`. Inclui correção de clones BUG011, fonte d26581d. Instalação/validação atual no aparelho não confirmadas nesta entrega.

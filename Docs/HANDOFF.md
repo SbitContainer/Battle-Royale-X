@@ -1,5 +1,9 @@
 # Continuação do Battle Royale X
 
+## Projeto local e APK 20 — BRX-LOCAL-016 (22/12/2026)
+
+Usar **`C:/dev/Battle-Royale-X`** para Git, Unity e novos builds. Entrada Battle-Royale-X no Hub com Android. A pasta anterior no OneDrive foi preservada como cópia. [Migração e verificações](engenharia/tarefas/BRX-LOCAL-016.md). Matriz local 405/405, estrutura visual 48/48. APK `Builds/Releases/20/BattleRoyaleX-20.apk` gerado da fonte limpa `3da4a6e`, mesmo pacote e certificado do 19. Log aprovado em `Logs/local016-matrix.log`. **VERIFIED_NOT_PUBLISHED**. A entrega pública permanece a 19. Publicação e instalação dependem de pedido específico. Validação Android pendente.
+
 ## Arena e gestos — BRX-VISUAL-015 (21/12/2026)
 
 [Registro, planta e projeção das estruturas](engenharia/tarefas/BRX-VISUAL-015.md). A cena existente monta quatro módulos ao iniciar. Em MENU / SKILLS, a grade MAPA / NOVA ENTRADA alterna a composição e reposiciona os dois jogadores. F6 no Editor. Novas apresentações para as quatro classes, campos do Mago e Arqueiro e seis elementos de terreno. Orbe Pesado ativa I17.
