@@ -3,10 +3,10 @@
 Inventário local de 03/10/2026. Este documento aplica o kit de engenharia ao laboratório existente; não modifica regras de combate.
 
 - A [migração de 22/12/2026](engenharia/tarefas/BRX-LOCAL-016.md) definiu `C:/dev/Battle-Royale-X` como raiz local do projeto Unity, com Assets, Packages e ProjectSettings. O projeto do Hub se chama Battle-Royale-X.
-- O clone local usa `main` de `https://github.com/SbitContainer/Battle-Royale-X.git`. A fonte do APK 22 local corresponde a `979834f`, confirmada em origin. Os registros e binários de build ficam em Builds/Releases fora do Git.
+- O clone local usa `main` de `https://github.com/SbitContainer/Battle-Royale-X.git`. A fonte do APK 23 local corresponde a `370aea5`, confirmada em origin. Os registros e binários de build ficam em Builds/Releases fora do Git.
 - Engine: `ProjectSettings/ProjectVersion.txt` fixa Unity 6000.6.1f1; `Packages/manifest.json` declara URP 17.6.0, Input System 1.20.0 e Test Framework 1.8.0. Não atualizar versões nesta adoção.
 - Produto: laboratório local 2.5D, Guerreiro, Assassino, Mago e Arqueiro, bot, variantes A/B/C, inventário/loot e apresentação URP. Android é a plataforma física de teste; Editor é outra camada.
-- Android usa o pacote `com.sbitcontainer.battleroyalex.prototype`. A [versão 0.9.22-lab](engenharia/releases/android-lab-22.json), código 22, foi publicada em 22/12/2026 com o mapa ampliado, conjuntos elementais e choques de habilidades de BRX-ROYALE-020. Validação física pendente.
+- Android usa o pacote `com.sbitcontainer.battleroyalex.prototype`. A [versão 0.9.23-lab](engenharia/releases/android-lab-23.json), código 23, foi publicada em 22/12/2026 com os ajustes de mira, coleta, defesa, cura e Ecos Arcanos de BRX-COMBAT-022. Validação física pendente.
 
 ## Fontes de verdade
 
