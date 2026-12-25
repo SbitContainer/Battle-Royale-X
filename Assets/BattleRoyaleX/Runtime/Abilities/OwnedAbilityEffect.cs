@@ -17,6 +17,8 @@ namespace BattleRoyaleX
         {
             if (Ability == null) return;
             if (Owner && Owner.gameObject!=gameObject) ElementAura.Tint(gameObject,Owner,Ability);
+            if (Owner && Ability.slot == AbilitySlot.BasicAttack && GetComponent<ProjectileHitboxMover>())
+                RangedSkillRibbons.BasicTrail(this);
             if (Ability.visualProfile == null) return;
             // Travessia has a physical dagger presentation; don't overlay the legacy rune projectile.
             if (Ability.behavior == AbilityBehavior.DaggerTeleport && GetComponent<AssassinDaggersPresentation>() != null) return;

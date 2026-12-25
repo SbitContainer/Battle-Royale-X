@@ -26,13 +26,14 @@ namespace BattleRoyaleX
 
         IEnumerator Start()
         {
+            bool duelOnly = Array.IndexOf(Environment.GetCommandLineArgs(), "-brxDuels") >= 0;
             bool mageClonesOnly = SessionState.GetBool("BRX.LiveTests.MageClonesOnly", false);
             SessionState.SetBool("BRX.LiveTests.MageClonesOnly", false);
             previousCaptureDelta = Time.captureDeltaTime;
             ownsCaptureStep = true;
             // Repeatable simulation time, not an FPS benchmark. Restore the editor setting at completion or interruption.
             Time.captureDeltaTime = 1f / 60f;
-            reportPath = Path.GetFullPath(mageClonesOnly ? "Logs/Bug011/focused-report.md" : "Docs/TEST_RESULTS_LAB_001.md");
+            reportPath = Path.GetFullPath(duelOnly ? "Logs/Duels024/results.md" : mageClonesOnly ? "Logs/Bug011/focused-report.md" : "Docs/TEST_RESULTS_LAB_001.md");
             Directory.CreateDirectory(Path.GetDirectoryName(reportPath));
             File.WriteAllText(reportPath, (mageClonesOnly ? "# Ecos Arcanos — teste focado, não matriz completa — " : "# Matriz ao vivo — ") + DateTime.Now + "\n\nTestes no Play Mode, com comandos às APIs reais e colisões da Unity. Não substituem avaliação humana de diversão.\n\n");
             CombatEvents.Raised += Record;
@@ -48,6 +49,13 @@ namespace BattleRoyaleX
             if (w == null || a == null) { Check(false, "Cena contém os dois jogadores"); yield break; }
             foreach (var c in characters) c.GetComponent<PrototypeLocalInput>().enabled = false;
             foreach (var bot in FindObjectsByType<PrototypeTrainingBot>()) bot.enabled = false;
+            if (duelOnly)
+            {
+                yield return RunDuels024();
+                Check(runtimeErrors == 0, "Sem exceções nos duelos");
+                CompleteTestRun("BRX DUEL FINAL");
+                yield break;
+            }
             if (mageClonesOnly)
             {
                 var lab = FindAnyObjectByType<PrototypeLabController>();

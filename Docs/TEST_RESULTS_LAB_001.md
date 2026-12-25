@@ -1,4 +1,4 @@
-# Matriz ao vivo — 22/12/2026 20:52:41
+# Matriz ao vivo — 25/12/2026 19:29:32
 
 Testes no Play Mode, com comandos às APIs reais e colisões da Unity. Não substituem avaliação humana de diversão.
 
@@ -467,11 +467,16 @@ Testes no Play Mode, com comandos às APIs reais e colisões da Unity. Não subs
 - PASSOU: BR022 mesmos parâmetros de corrida, dano e cadência ao trocar bot por jogador em Mage
 - PASSOU: BR022 mesmos parâmetros de corrida, dano e cadência ao trocar bot por jogador em Marksman
 - PASSOU: BR022 precisão assistida de 100/80/60% por distância
+- PASSOU: BR024 básico do Arqueiro a 5 e 15 metros
+- PASSOU: BR024 Rajada e Armadilha carregam os valores calibrados
+- PASSOU: BR024 proteção curta do Arqueiro só contra avanço físico
 - PASSOU: BR022 a 15 m três de cinco flechas saem na direção exata
 - PASSOU: BR022 básico lê mudança do analógico ao soltar o golpe sem alvo
 - PASSOU: BR022 orbe e flecha simultâneos colidem no meio sem favorecer um lado
 - PASSOU: BR022 ecos alcançam os destinos a mais de quatro metros
 - PASSOU: BR022 centro original recebe 16 uma vez e caminho recebe 5
+- PASSOU: BR024 centro e trilha dos Ecos em uma malha visível
+- PASSOU: Rastros iluminam pixels na câmera de jogo de br-ecos
 - PASSOU: BR022 segundo salto volta a atingir o centro inicial
 - PASSOU: BR022 substituir a habilidade cancela os ecos restantes
 - PASSOU: BR022 vida permanece estável até cinco segundos
@@ -480,4 +485,4 @@ Testes no Play Mode, com comandos às APIs reais e colisões da Unity. Não subs
 - PASSOU: BR020 choque em combate entre habilidades disparadas pelos personagens
 - PASSOU: Nenhum erro ou exceção durante a execução
 
-Resultado: 477 passaram; 0 falharam.
+Resultado: 482 passaram; 0 falharam.

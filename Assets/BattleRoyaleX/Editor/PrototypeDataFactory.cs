@@ -184,7 +184,7 @@ namespace BattleRoyaleX.EditorTools
             AbilityDefinition archerS1C = V1Field("Archer_S1_C", "Armadilha Gravitacional", AbilitySlot.Skill1,
                 AbilityBehavior.PullTrap, 11f, 20f, 3f, 4f, 4.5f);
             archerS1C.range = 5f; archerS1C.pullStrength = 5.5f;
-            archerS1C.damage = 4f;
+            archerS1C.damage = 11f;
             AbilityDefinition archerS2A = V1Movement("Archer_S2_A", "Recuo Ofensivo", AbilitySlot.Skill2,
                 AbilityBehavior.Dash, 7f, 14f, 3.5f, 0.18f);
             archerS2A.damage = 6f; archerS2A.passThroughCharacters = false; archerS2A.reverseMovement = true;
@@ -200,7 +200,7 @@ namespace BattleRoyaleX.EditorTools
                 AbilityBehavior.MultiDash, 6.5f, 15f, 2.5f, 0.13f);
             archerS2C.chargeCount = 2; archerS2C.chargeWindow = 1.5f; archerS2C.secondActivationDelay = 0.2f;
             AbilityDefinition archerUltA = V1Projectile("Archer_Ult_A", "Rajada Perfurante", AbilitySlot.Ultimate,
-                AbilityBehavior.MultiShot, 25f, 40f, 8f, 24f, true, false);
+                AbilityBehavior.MultiShot, 25f, 40f, 5.5f, 24f, true, false);
             archerUltA.projectileCount = 6; archerUltA.spreadAngle = 9f;
             AbilityDefinition archerUltB = V1Buff("Archer_Ult_B", "Sobrecarga Cinética", 28f, 42f, 4f, 1.30f);
             archerUltB.movementCooldownMultiplier = 0.70f;

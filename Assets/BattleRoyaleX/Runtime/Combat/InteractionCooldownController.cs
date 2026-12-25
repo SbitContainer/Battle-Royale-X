@@ -7,6 +7,9 @@ namespace BattleRoyaleX
     {
         readonly Dictionary<string, float> readyAt = new Dictionary<string, float>();
 
+#if UNITY_EDITOR
+        internal void ResetForDuel() => readyAt.Clear();
+#endif
         public bool IsReady(string key)
         {
             if (string.IsNullOrEmpty(key)) return true;

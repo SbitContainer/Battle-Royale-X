@@ -281,6 +281,8 @@ namespace BattleRoyaleX
                 return false;
             }
             DamagePacket packet = new DamagePacket(source, ability, target.transform.position - center) { damage = damage };
+            // A blast can carry the original projectile ID for defense rules, but has no flight distance.
+            packet.attackKind = AttackKind.Area;
             if (scaled) { packet.elementBonus=0; packet.element=Element.None; }
             CombatOutcome outcome = target.Defense.ResolveIncoming(packet, out result);
             if (result > 0f) return false;

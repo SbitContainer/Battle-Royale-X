@@ -48,6 +48,22 @@ namespace BattleRoyaleX
 
         public CombatOutcome ResolveIncoming(DamagePacket packet, out float damageAfterDefense)
         {
+            if (packet.source && packet.ability)
+            {
+                Vector3 delta = packet.source.transform.position - transform.position;
+                delta.y = 0;
+                float distance = delta.magnitude;
+                // Apply the same range and approach rules regardless of the controlling input.
+                if (packet.attackKind == AttackKind.Projectile && packet.ability.slot == AbilitySlot.BasicAttack && packet.ability.range > 5f)
+                    packet.damage *= 1f - .45f * Mathf.InverseLerp(5f, 11f, distance);
+                if (runtime.Definition && runtime.Definition.characterClass == CharacterClass.Warrior &&
+                    runtime.Motor.MovementAmount > .1f && Vector3.Dot(runtime.Motor.InputDirection, delta) > .5f * distance)
+                    packet.damage *= 1f - .25f * Mathf.InverseLerp(2f, 4f, distance);
+                // Light armour absorbs part of a close dash, but not ordinary melee swings.
+                if (runtime.Definition && runtime.Definition.characterClass == CharacterClass.Archer &&
+                    packet.attackKind == AttackKind.Physical && AbilityController.IsMovementBehavior(packet.ability.behavior))
+                    packet.damage *= 1f - .32f * Mathf.InverseLerp(4f, 2f, distance);
+            }
             packet.damage *= (1f + packet.elementBonus) * (1f - runtime.Elements.Resistance(packet.element));
             damageAfterDefense = packet.damage;
             if (runtime.Abilities.TryWarriorProtection(packet, out damageAfterDefense, out CombatOutcome warriorOutcome)) return warriorOutcome;

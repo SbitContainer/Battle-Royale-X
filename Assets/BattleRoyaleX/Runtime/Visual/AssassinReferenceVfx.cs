@@ -26,12 +26,13 @@ namespace BattleRoyaleX
             new Vector3(0,.65f,0),new Vector3(-.13f,.43f,0),new Vector3(.13f,.43f,0),
             new Vector3(-.25f,.22f,0),new Vector3(.22f,.15f,0),new Vector3(.12f,-.35f,0),new Vector3(-.14f,-.3f,0),
             new Vector3(-.4f,-.58f,0),new Vector3(.32f,-.49f,0),new Vector3(-.12f,-.79f,0),new Vector3(.19f,-.73f,0)};
-        int style;
+        int style,combo;
         float began,lifetime,radius;
 
-        public void Begin(int visualStyle,float duration,float size)
+        public void Begin(int visualStyle,float duration,float size,int step=1)
         {
             if(root!=null)return;
+            combo=Mathf.Clamp(step,1,3);
             style=Mathf.Clamp(visualStyle,0,8);lifetime=Mathf.Max(.05f,duration);radius=Mathf.Clamp(size,.2f,3.5f);began=Time.time;
             root=new GameObject("Assassin Violet Geometry").transform;root.SetParent(transform,false);
             Shader glow=Resources.Load<Shader>("ArcaneGlow"), solid=Resources.Load<Shader>("BRXAimPreview"), mist=Resources.Load<Shader>("AssassinMist");
@@ -55,7 +56,12 @@ namespace BattleRoyaleX
             else if(style==6)
             {Layer(2,.13f,0);CreateParticles(false,20,0);CreateParticles(true,6,0);}
             else
-            {Layer(7,.18f,0);CreateParticles(false,14,0);}
+            {
+                Layer(7,.38f,0);
+                AddStrip(7,.085f,1,Violet);
+                if(combo==3) Layer(7,.22f,2);
+                CreateParticles(false,14,0);
+            }
             UpdateGeometry(0);
         }
 
@@ -192,9 +198,14 @@ namespace BattleRoyaleX
                     }
                     else
                     {
-                        float angle=Mathf.Lerp(-1.8f,1.8f,u)+progress*.65f;
-                        center=new Vector3(Mathf.Sin(angle)*radius*.75f,.2f+Mathf.Cos(angle)*radius*.55f,.45f+Mathf.Sin(angle)*.16f);
-                        across=new Vector3(Mathf.Sin(angle),Mathf.Cos(angle),0);width*=Mathf.Sin(u*Mathf.PI);
+                        // Sweep across the ground plane so the blade stays wide in the overhead view.
+                        float drive=1f-Mathf.Pow(1f-progress,3);
+                        float sign=combo==2 || strip.offset==2 ? -1 : 1;
+                        float angle=sign*Mathf.Lerp(-1.64f+drive*1.15f, -.25f+drive*2.08f,u);
+                        across=new Vector3(Mathf.Sin(angle),.12f,Mathf.Cos(angle));
+                        float reach=radius*(1.43f+drive*.43f)-(strip.offset==1?.36f:0);
+                        center=across*reach+Vector3.up*(.82f+.42f*(u-.5f))+Vector3.forward*.16f;
+                        width*=Mathf.Sin(u*Mathf.PI)*(.85f+.45f*u)*(1f-.48f*progress);
                     }
                     int at=lane*(Steps+1)*2+point*2;strip.vertices[at]=center-across*width;strip.vertices[at+1]=center+across*width;
                     strip.colors[at]=strip.colors[at+1]=color;

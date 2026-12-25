@@ -4,6 +4,7 @@ Mapeado por leitura local em 03/10/2026. Caminhos abaixo são relativos a `Asset
 
 | Setor A e entrada | Consumidores B/C observados | Contrato e prova necessária |
 |---|---|---|
+| X1 e efeitos — `DefenseController`, `PrototypeTrainingBot.Royale`, `CombatVFXRouter`, `RangedSkillRibbons` | Equipamento, projéteis, câmera e jogador | [BRX-COMBAT-024](engenharia/tarefas/BRX-COMBAT-024.md). Executar `-brxDuels` em `PrototypeLiveTestLauncher.RunBatch` e verificar margens com `Tools/Engineering/duels.cjs`. |
 | Mira, ecos, coleta e cura — `AbilityController`, `CloneTeleportController`, `WorldPickup`, `HealthRegenerationController` | Motor, bots, projéteis, inventário, assistência móvel, ElementSet e HUD | [BRX-COMBAT-022](engenharia/tarefas/BRX-COMBAT-022.md). Centro original fixo, três saltos, defesa 35 + 30, recuperação 5 + 6 e equipamento explícito. |
 | Conjuntos e choques — `Runtime/Inventory/ElementSet.cs`, `WorldPickup.cs`, `Runtime/Combat/CombatResolver.cs` | RoyaleMap, inventário, DamagePacket, DefenseController, mira, HUD, ElementAura e shaders | [BRX-ROYALE-020](engenharia/tarefas/BRX-ROYALE-020.md). Elementos por ator, cálculo único, reposição após 60 s e visibilidade. Provas em `PrototypeLiveTests.Elements.cs`. |
 | Royale local — `Runtime/World/RoyaleMatch.cs`, `RoyaleMap.cs`, `PrototypeTrainingBot.Royale.cs` | Laboratório, toque, inventário, visão, câmera, HUD e combate | Quatro classes únicas, três bots, controle transferível, recarga e vida, kits por morte. Conferir pontos iniciais, cobertura e zona em `PrototypeLiveTests.Royale.cs`. |

@@ -134,7 +134,7 @@ namespace BattleRoyaleX
         // One victim registry per jump. The central strike takes precedence where the zones overlap.
         void Strike(Vector3 start, Vector3 end)
         {
-            ArcaneLightning.Strike(start, end, Center, runtime.Elements.Rune(Ability.slot));
+            RangedSkillRibbons.EchoStrike(runtime, start, end, Center, Ability);
             var hit = new GameObject("EchoLightning").AddComponent<Hitbox>();
             hit.transform.position = Center;
             var packet = new DamagePacket(runtime, Ability, end - start)

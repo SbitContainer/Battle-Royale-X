@@ -45,7 +45,7 @@ namespace BattleRoyaleX
             if(style==0||style==10)
             {
                 AddRibbon(0,.5f,0,Red);AddRibbon(0,.15f,0,Core);
-                AddRibbon(1,.15f,0,Gold);if(style==0)CreateDebris();
+                AddRibbon(1,.15f,0,Gold);if(style==0){AddRibbon(7,.115f,0,Red);AddRibbon(7,.034f,0,Gold);CreateDebris();}
                 CreateSparks(style==0?46:0,style==10?12:0);
             }
             else if(style==1||style==11)
@@ -92,7 +92,7 @@ namespace BattleRoyaleX
         }
         void AddRibbon(int mode,float width,float offset,Color color)
         {
-            int planes=mode==0?3:mode==6?5:1;
+            int planes=mode==0?3:mode==6?5:mode==7?12:1;
             var vertices=new Vector3[(Steps+1)*2*planes];var colors=new Color[vertices.Length];var uv=new Vector2[vertices.Length];
             var triangles=new int[Steps*6*planes];
             for(int p=0;p<planes;p++)for(int i=0;i<=Steps;i++)
@@ -197,7 +197,7 @@ namespace BattleRoyaleX
             energyMaterial.SetFloat("_Opacity",fade*charge);shieldMaterial.SetFloat("_Opacity",fade);solidMaterial.color=new Color(1,1,1,fade);
             foreach(Ribbon ribbon in ribbons)
             {
-                int planes=ribbon.mode==0?3:ribbon.mode==6?5:1;
+                int planes=ribbon.mode==0?3:ribbon.mode==6?5:ribbon.mode==7?12:1;
                 for(int plane=0;plane<planes;plane++)for(int i=0;i<=Steps;i++)
                 {
                     float u=(float)i/Steps;Vector3 center,across;float width=ribbon.width;
@@ -218,15 +218,26 @@ namespace BattleRoyaleX
                     }
                     else if(ribbon.mode==3)
                     {
-                        float a=Mathf.Lerp(-1.9f,1.9f,u)+progress*.9f,r=radius*.8f;
-                        center=new Vector3(Mathf.Sin(a)*r,.45f+Mathf.Cos(a)*r,.8f+.25f*Mathf.Sin(a));
-                        across=new Vector3(Mathf.Sin(a),Mathf.Cos(a),0);width*=Mathf.Sin(u*Mathf.PI);
+                        float sweep=1-Mathf.Pow(1-progress,3);
+                        float a=Mathf.Lerp(-2f+.95f*sweep,.1f+1.7f*sweep,u);
+                        across=new Vector3(Mathf.Sin(a),.18f,Mathf.Cos(a));
+                        center=across*radius*(.86f+sweep*.24f)+Vector3.up*(.52f+.44f*u);
+                        width*=1.55f*Mathf.Sin(u*Mathf.PI);
                     }
                     else if(ribbon.mode==4)
                     {
                         float x=(u-.5f)*radius*2.2f;
                         center=new Vector3(x,.35f+(ribbon.offset>.5f?-x:x),.75f);across=new Vector3(-.7f,.7f,0);
                         if(ribbon.offset>.5f)across.x=.7f;width*=Mathf.Sin(u*Mathf.PI);
+                    }
+                    else if(ribbon.mode==7)
+                    {
+                        float a=plane*2.39996f;
+                        Vector3 ray=new Vector3(Mathf.Cos(a),0,Mathf.Sin(a));
+                        across=Vector3.Cross(ray,Vector3.up);
+                        float length=radius*Mathf.Clamp01(progress*4)*(.8f+.2f*Mathf.Cos(plane*7));
+                        center=length*(ray*u+across*(.05f*Mathf.Sin(i*13.5f+plane)*u))+Vector3.up*.04f;
+                        width*=Mathf.Sin(u*Mathf.PI)*(1-progress);
                     }
                     else if(ribbon.mode==5)
                     {

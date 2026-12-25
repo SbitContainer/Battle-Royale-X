@@ -15,7 +15,7 @@ namespace BattleRoyaleX.EditorTools
             Application.logMessageReceived += (message, stack, type) =>
             {
                 if (!SessionState.GetBool(Batch, false) ||
-                    !(message.StartsWith("[BRX LIVE FINAL]") || message.StartsWith("[BRX CLONE FINAL]"))) return;
+                    !(message.StartsWith("[BRX LIVE FINAL]") || message.StartsWith("[BRX CLONE FINAL]") || message.StartsWith("[BRX DUEL FINAL]"))) return;
                 SessionState.SetBool(Batch, false);
                 int exitCode = message.Contains(" fail=0 ") ? 0 : 1;
                 if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-brxKeepEditorOpen") >= 0)

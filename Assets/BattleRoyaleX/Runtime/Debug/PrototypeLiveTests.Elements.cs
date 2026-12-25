@@ -206,6 +206,21 @@ namespace BattleRoyaleX
                 bow.Abilities.TryUse(AbilitySlot.BasicAttack);
                 yield return new WaitForSeconds(.65f);
             }
+            var basicArrow = new DamagePacket(bow,bow.Definition.basicAttack,Vector3.right);
+            mage.Defense.ResolveIncoming(basicArrow,out float farDamage);
+            mage.Motor.Teleport(new Vector3(-2.5f,1,0));
+            mage.Defense.ResolveIncoming(basicArrow,out float closeDamage);
+            Check(Near(closeDamage,9) && Near(farDamage,4.95f),"BR024 básico do Arqueiro a 5 e 15 metros");
+            Check(Near(Ability("Archer_Ult_A").damage,5.5f) && Near(Ability("Archer_S1_C").damage,11f),
+                "BR024 Rajada e Armadilha carregam os valores calibrados");
+            assassin.Motor.Teleport(new Vector3(-6,1,0));
+            var dive = new DamagePacket(assassin, Ability("Assassin_Ult_Base"), Vector3.left);
+            bow.Defense.ResolveIncoming(dive,out float reduced);
+            var slash = new DamagePacket(assassin,assassin.Definition.basicAttack,Vector3.left);
+            bow.Defense.ResolveIncoming(slash,out float regular);
+            Check(Near(reduced,dive.damage*.68f) && Near(regular,slash.damage),
+                "BR024 proteção curta do Arqueiro só contra avanço físico");
+            assassin.Motor.Teleport(new Vector3(32,1,30));
             var shots = events.Where(e => e.source == bow && e.ability == bow.Definition.basicAttack &&
                 e.kind == CombatEventKind.AbilityAttack && e.phase == AbilityPhase.Active).ToList();
             Check(shots.Count == 5 && shots.Count(e => Vector3.Dot(e.direction.normalized, Vector3.right) > .9999f) == 3,
@@ -252,7 +267,11 @@ namespace BattleRoyaleX
             Check(cast && Near(hp-w.Health.CurrentHealth,16) && Near(pathHp-assassin.Health.CurrentHealth,5),
                 "BR022 centro original recebe 16 uma vez e caminho recebe 5");
             yield return new WaitForSeconds(.07f);
-            CaptureArena015("br-ecos",new Vector3(1,8,-11),Vector3.up * 1.8f,52);
+            var lightning = GameObject.Find("Raio dos Ecos");
+            var surface = lightning ? lightning.GetComponent<MeshRenderer>() : null;
+            Check(surface && surface.enabled && lightning.GetComponentsInChildren<Renderer>().Length == 1,
+                "BR024 centro e trilha dos Ecos em uma malha visível");
+            CaptureArena015("br-ecos",new Vector3(1,8,-11),Vector3.up * 1.8f,52,surface);
             yield return new WaitForSeconds(.2f);
             hp = w.Health.CurrentHealth;
             Check(mage.Abilities.TryUse(AbilitySlot.Skill2, Vector3.left) && Near(hp-w.Health.CurrentHealth,16),

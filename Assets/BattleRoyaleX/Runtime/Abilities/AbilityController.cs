@@ -370,7 +370,7 @@ namespace BattleRoyaleX
             }
         }
 
-        static bool IsMovementBehavior(AbilityBehavior behavior)
+        internal static bool IsMovementBehavior(AbilityBehavior behavior)
         {
             if (behavior == AbilityBehavior.WarriorShieldCharge || behavior == AbilityBehavior.WarriorPursuitStrike ||
                 behavior == AbilityBehavior.WarriorPursuitLong) return true;

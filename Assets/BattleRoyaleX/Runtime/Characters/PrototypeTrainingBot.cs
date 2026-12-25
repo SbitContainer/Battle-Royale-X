@@ -85,7 +85,7 @@ namespace BattleRoyaleX
             threatUntil = Time.time + observed.startup + travel + observed.recovery + 0.30f;
             if (observed.behavior == AbilityBehavior.ChargedDashSequence)
                 threatUntil = Time.time + observed.chargeWindow;
-            if (observed.slot == AbilitySlot.Defense)
+            if (observed.slot == AbilitySlot.Defense && observed.defenseKind != DefenseKind.None)
                 enemyGuardUntil = Time.time + observed.startup + Mathf.Max(travel, observed.defenseDuration);
             punishUntil = threatUntil + 0.40f;
         }

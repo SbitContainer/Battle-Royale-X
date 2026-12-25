@@ -77,7 +77,7 @@ namespace BattleRoyaleX
             bool ranged = archer || mage;
             var skills = runtime.Abilities;
             float reach = skills.GetEquipped(AbilitySlot.BasicAttack).range;
-            float desired = ranged ? reach * .76f : Mathf.Min(1.4f, reach * .78f);
+            float desired = ranged ? reach * (archer ? .51f : .76f) : Mathf.Min(1.4f, reach * .78f);
             if (Time.time > nextOrbitSwitch)
             {
                 strafeSign *= -1;
@@ -89,7 +89,7 @@ namespace BattleRoyaleX
             CurrentIntent = distance > desired + .5f ? Intent.Approach : Intent.Orbit;
             if (threatened && ranged) Move(side - forward * .45f);
             else if (distance > desired + .5f) Move(forward + (IsAssassin() ? side * .22f : Vector3.zero));
-            else if (ranged && distance < desired * .66f) Move(side * .45f - forward);
+            else if (ranged && distance < desired * .66f) Move(side * .5f - forward * (archer ? .68f : .76f));
             else Move(side * (ranged ? .58f : .28f));
             if (Time.time < nextActionAt || runtime.Motor.IsDashing) return;
             if (!skills.IsActionBusy && !skills.IsComboInProgress) runtime.Motor.FaceDirection(forward);
@@ -98,8 +98,11 @@ namespace BattleRoyaleX
             {
                 if (slot != AbilitySlot.BasicAttack && !skills.CanRecast(slot) &&
                     skills.GetCooldownRemaining(slot) > 0f) return false;
+                var direction = forward;
+                if (slot == AbilitySlot.Skill2 && skills.GetEquipped(slot).behavior == AbilityBehavior.MultiDash)
+                    direction = (side - forward * .65f).normalized;
                 if (slot == AbilitySlot.BasicAttack ? !skills.TryUse(slot) :
-                    !skills.TryUseAimed(slot, forward, target.transform.position)) return false;
+                    !skills.TryUseAimed(slot, direction, target.transform.position)) return false;
                 CurrentIntent = Intent.Attack;
                 RoyaleActions++;
                 nextActionAt = Time.time + .15f;
@@ -117,7 +120,7 @@ namespace BattleRoyaleX
                 responseMade = true;
                 return;
             }
-            if (runtime.Defense.IsActive || Time.time < enemyGuardUntil && !ranged) return;
+            if (Time.time < enemyGuardUntil && !ranged) return;
 
             var move = skills.GetEquipped(AbilitySlot.Skill2);
             var ult = skills.GetEquipped(AbilitySlot.Ultimate);
@@ -132,9 +135,9 @@ namespace BattleRoyaleX
                     if (Cast(AbilitySlot.Skill2)) return;
                     if (escape) forward = -forward;
                 }
-                if (distance <= reach && Cast(AbilitySlot.Ultimate)) return;
+                if (distance <= (ult.behavior == AbilityBehavior.ArrowRain ? ult.range : reach) && Cast(AbilitySlot.Ultimate)) return;
                 var attack = skills.GetEquipped(AbilitySlot.Skill1);
-                if (distance <= Mathf.Max(attack.range, reach * .7f) && Cast(AbilitySlot.Skill1)) return;
+                if (distance <= (attack.behavior == AbilityBehavior.PullTrap ? attack.range : Mathf.Max(attack.range, reach * .7f)) && Cast(AbilitySlot.Skill1)) return;
             }
             else
             {

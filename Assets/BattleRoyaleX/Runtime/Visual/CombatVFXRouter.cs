@@ -195,6 +195,8 @@ namespace BattleRoyaleX
             instance.AddComponent<WarriorSkillPresentation>().Begin(data.source, kind, lifetime, radius, phase, follow, data.ability.slot);
         }
 
+        Transform assassinEffects;
+
         bool PresentAssassin(CombatEventData data)
         {
             if (data.source == null || data.ability == null || !data.ability.classRestricted ||
@@ -212,7 +214,7 @@ namespace BattleRoyaleX
                 style = data.phase == AbilityPhase.Startup ? 0 : data.ability.slot == AbilitySlot.BasicAttack ? 7 :
                     data.ability.slot == AbilitySlot.Defense ? 8 : 1;
                 lifetime = data.phase == AbilityPhase.Startup ? Mathf.Max(.12f, data.ability.startup) :
-                    data.ability.slot == AbilitySlot.BasicAttack ? .24f : Mathf.Max(.2f, data.ability.activeTime);
+                    data.ability.slot == AbilitySlot.BasicAttack ? .3f : Mathf.Max(.2f, data.ability.activeTime);
                 lifetime = Mathf.Min(lifetime, .65f);
                 radius = data.ability.slot == AbilitySlot.BasicAttack ? .85f : 1.1f;
                 // Smoke and orbit own their persistent visuals; this is only the activation flash.
@@ -229,16 +231,22 @@ namespace BattleRoyaleX
             else if (data.kind == CombatEventKind.DefenseRedirect)
             { style = 8; lifetime = .55f; radius = 1.1f; }
             else return false;
-            if (transform.childCount >= 28) return true;
+            // The systems host also owns the map. Count only transient Assassin effects.
+            if (!assassinEffects)
+            {
+                assassinEffects = new GameObject("Assassin effects").transform;
+                assassinEffects.SetParent(transform, false);
+            }
+            if (assassinEffects.childCount >= 28) return true;
             var instance = new GameObject("Assassin_Reference_" + style);
-            instance.transform.SetParent(transform, true);
+            instance.transform.SetParent(assassinEffects, true);
             instance.transform.position = follow ? data.source.transform.position :
                 data.target != null ? data.target.transform.position : data.position;
             Vector3 direction = data.direction.sqrMagnitude > .001f ? data.direction : data.source.Motor.Facing;
             direction.y = 0f;
             if (direction.sqrMagnitude > .001f) instance.transform.rotation = Quaternion.LookRotation(direction);
             instance.AddComponent<OwnedAbilityEffect>().Configure(data.source, null);
-            instance.AddComponent<AssassinReferenceVfx>().Begin(style, lifetime, radius);
+            instance.AddComponent<AssassinReferenceVfx>().Begin(style, lifetime, radius, Mathf.RoundToInt(data.value));
             ElementAura.Tint(instance, data.source, data.ability);
             Destroy(instance, lifetime);
             if (follow) instance.AddComponent<AssassinVisualAttachment>().Initialize(data.source);

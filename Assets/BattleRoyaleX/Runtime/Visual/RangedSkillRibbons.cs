@@ -6,7 +6,7 @@ namespace BattleRoyaleX
     // One additive mesh per skill beat. No physics, random state, or calls back into combat.
     public sealed class RangedSkillRibbons : MonoBehaviour
     {
-        enum Beat { Windup, Release, Contact, Storm, Rain, Trap, Ripples }
+        enum Beat { Windup, Release, Contact, Storm, Rain, Trap, Ripples, Echo, Wake }
         const int Steps = 12;
         const int BoltLayers = 4;
         const int ArrowLayers = 3;
@@ -195,7 +195,9 @@ namespace BattleRoyaleX
                 transform.position = ImpactPoint;
             }
             if (beat == Beat.Windup) transform.position = owner.transform.position;
-            if (beat == Beat.Rain) DrawRain();
+            if (beat == Beat.Echo) DrawEcho(age / duration);
+            else if (beat == Beat.Wake) DrawWake(age);
+            else if (beat == Beat.Rain) DrawRain();
             else if (beat == Beat.Storm) DrawStorm(age);
             else if (duration > 0) DrawBurst(age / duration);
             else DrawField(age);
@@ -274,12 +276,105 @@ namespace BattleRoyaleX
             }
         }
 
-        // Local coordinates are scaled by the live field. Keep each fork attached to
-        // its parent while the core flashes and the wider blue afterglow decays.
+        Vector3 pathA, pathB;
+        int columns;
+
+        public static void EchoStrike(CharacterRuntime mage, Vector3 start, Vector3 end, Vector3 center, AbilityDefinition skill)
+        {
+            var fx = new GameObject("Raio dos Ecos").AddComponent<RangedSkillRibbons>();
+            fx.transform.position = center + Vector3.down * .82f;
+            fx.pathA = start - center;
+            fx.pathB = end - center;
+            fx.columns = Mathf.Clamp(Mathf.CeilToInt(Vector3.Distance(start, end)), 2, 9);
+            fx.duration = .48f;
+            fx.Init(Beat.Echo, mage, skill, 24 + fx.columns * 2);
+            if (mage.Elements.Rune(skill.slot) == Element.None) fx.tint = new Color(.18f,.39f,1);
+        }
+
+        // Stable for a few frames at a time. Never consume gameplay RNG to refresh the branches.
+        static Vector3 Kink(int node, float seed)
+        {
+            float a = node * 17.183f + seed;
+            return Radial(4.3f * Mathf.Sin(a)) * Mathf.Cos(a * 3.71f);
+        }
+
+        void DrawEcho(float t)
+        {
+            float phase = Mathf.Floor(t * 8f);
+            float flash = (1 - t) * (.68f + .54f * Mathf.Exp(-210 * (t - .39f) * (t - .39f)));
+            Vector3 Trunk(int j)
+            {
+                float u = (float)j / Steps;
+                return Vector3.up * (8f * u) + Kink(j, phase) * (.91f * Mathf.Sin(Mathf.PI * u));
+            }
+            for (int j = 0; j <= Steps; j++)
+            {
+                float u = (float)j / Steps;
+                Vector3 p = Trunk(j);
+                Vector3 axis = Vector3.right * (1f - .6f*u);
+                Pair(0, j, p, axis * .95f, tint, flash * .42f);
+                Pair(1, j, p, axis * .38f, tint, flash);
+                Pair(2, j, p, axis * .115f, Color.white, flash * 1.6f);
+                for (int k = 0; k < 6; k++)
+                {
+                    var branch = Radial(k * 2.4f + phase * .27f);
+                    var fork = Vector3.Lerp(Trunk(3 + k), branch * (1.1f + k * .21f) + Vector3.up * (.65f*k), u);
+                    fork += Kink(j, k * 3 + phase) * (.46f * Mathf.Sin(u * Mathf.PI));
+                    Pair(3+k, j, fork, Vector3.right * (.15f - .13f*u), Color.Lerp(Color.white,tint,u), flash);
+                }
+                // Twelve filaments spread along the floor within the central damage radius.
+                for (int k = 0; k < 12; k++)
+                {
+                    Vector3 ray = Radial(k * Tau / 12);
+                    var cross = Vector3.Cross(ray, Vector3.up);
+                    var at = ray * (u * CloneTeleportController.CenterRadius) +
+                        cross * (.14f * Mathf.Sin(j * 1.72f + k) * u);
+                    Pair(9+k, j, at, cross * (.33f - .3f*u), Color.Lerp(Color.white,tint,u), flash);
+                }
+                Vector3 edge = Radial(Tau * u);
+                Pair(21,j,edge * CloneTeleportController.CenterRadius, edge * (.24f-.2f*t), tint, flash);
+                Vector3 path = Vector3.Lerp(pathA, pathB, u) + Vector3.up * (.14f + .12f*Mathf.Sin(j*27+phase));
+                Vector3 normal = Vector3.Cross(pathB-pathA, Vector3.up).normalized;
+                Pair(22,j,path, normal * .38f,tint,flash);
+                Pair(23,j,path, normal * .075f,Color.white,flash);
+                for (int k = 0; k < columns; k++)
+                {
+                    Vector3 stem = Vector3.Lerp(pathA,pathB,(k+1f)/columns);
+                    stem += Vector3.up * (u*(1.5f + .59f*Mathf.Sin(k*4f+phase)));
+                    stem += Kink(j,phase+k) * (.21f*Mathf.Sin(u*Mathf.PI));
+                    Pair(24+k*2,j,stem,Vector3.right*.21f,tint,flash*(1-u*u));
+                    Pair(25+k*2,j,stem,Vector3.right*.048f,Color.white,flash*(1-u*u));
+                }
+            }
+        }
+
+        public static void BasicTrail(OwnedAbilityEffect projectile)
+        {
+            var fx = new GameObject("Basic wake").AddComponent<RangedSkillRibbons>();
+            fx.transform.SetParent(projectile.transform, false);
+            fx.Init(Beat.Wake,projectile.Owner,projectile.Ability,4);
+        }
+
+        void DrawWake(float age)
+        {
+            for(int j=0;j<=Steps;j++)
+            {
+                float u=(float)j/Steps;
+                var p=Vector3.back*(u*(bow?2.2f:1.6f));
+                float width=1f-u;
+                Pair(0,j,p,Vector3.right*(.27f*width),tint,.75f*width);
+                Pair(1,j,p,Vector3.right*(.07f*width),Color.white,width);
+                var plume=bow ? Vector3.right*(.17f*Mathf.Sin(u*Mathf.PI)) :
+                    Quaternion.AngleAxis(540*u-age*580,Vector3.forward)*Vector3.right*(.21f*width);
+                Pair(2,j,p+plume,Vector3.right*.065f,tint,width);
+                Pair(3,j,p-plume,Vector3.right*.065f,tint,width);
+            }
+        }
+
         void DrawStorm(float age)
         {
-            Color blue = new Color(.055f, .28f, 1f);
-            Color ice = new Color(.53f, .9f, 1f);
+            Color blue = tint;
+            Color ice = Color.Lerp(tint,Color.white,.68f);
             for (int line = 0; line < lanes; line += BoltLayers)
             {
                 int i = line / BoltLayers;
@@ -292,8 +387,8 @@ namespace BattleRoyaleX
                 for (int j = 0; j <= Steps; j++)
                 {
                     float u = (float)j / Steps;
-                    float zig = Mathf.Sin(j * 22.8f + seed + t) * Mathf.Sin(Mathf.PI * u);
-                    Vector3 p = site + Vector3.up * (u * 1.36f) + Radial(seed + j) * (.15f * zig);
+                    float zig = .19f * Mathf.Sin(Mathf.PI * u);
+                    Vector3 p = site + Vector3.up * (u * 1.36f) + Kink(j,seed+Mathf.Floor(t*4))*zig;
                     if (j == 5) fork = p;
                     float light = flash * (1f - u * u);
                     Pair(line, j, p, Vector3.right * (.018f + .021f * flash), ice, light);
@@ -308,8 +403,8 @@ namespace BattleRoyaleX
                 {
                     float u = (float)j / Steps;
                     Vector3 p = Vector3.Lerp(fork, site + branch, u) +
-                        Radial(seed + j * 2.6f) * (.046f * Mathf.Sin(u * Mathf.PI));
-                    Pair(line + 2, j, p, Vector3.right * (.025f - .018f * u), tint, flash);
+                        Kink(j,seed+Mathf.Floor(t*4)) * (.095f * Mathf.Sin(u * Mathf.PI));
+                    Pair(line + 2, j, p, Vector3.right * (.034f - .028f * u), Color.Lerp(ice,blue,u), flash);
                 }
             }
         }
@@ -362,11 +457,11 @@ namespace BattleRoyaleX
                     Vector3 spine = basePoint + Vector3.up * (u * .94f);
                     Pair(line, j, spine, Vector3.right * (.044f - u * .036f),
                         Color.Lerp(Color.white, tint, u * 2f), 1f - u * u);
-                    Pair(line + 1, j, spine, Vector3.right * (.115f - .08f * u),
-                        new Color(1f, .21f, .015f), .72f * (1f - u));
+                    Pair(line + 1, j, spine, Vector3.right * (.145f - .12f * u),
+                        tint, .84f * (1f - u));
                     float wing = u * 2f - 1f;
-                    Vector3 tip = basePoint + new Vector3(wing * .079f, Mathf.Abs(wing) * .17f - .04f, 0);
-                    Pair(line + 2, j, tip, Vector3.right * .028f, tint, 1f - wing * wing);
+                    Vector3 tip = basePoint + new Vector3(wing * .105f, Mathf.Abs(wing) * .23f - .05f, 0);
+                    Pair(line + 2, j, tip, Vector3.right * .038f, Color.Lerp(Color.white,tint,Mathf.Abs(wing)), 1f - wing * wing);
                 }
                 line += ArrowLayers;
             }
