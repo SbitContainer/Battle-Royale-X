@@ -1,5 +1,9 @@
 # Continuação do Battle Royale X
 
+## APK 24 publicado — BRX-RELEASE-025 (25/12/2026)
+
+[Versão 0.9.24-lab](https://github.com/SbitContainer/Battle-Royale-X/releases/tag/android-lab-24) com BRX-COMBAT-024. [Verificação da atualização 23 → 24](engenharia/tarefas/BRX-RELEASE-025.md). Instalação e avaliação física AGUARDANDO_VALIDACAO.
+
 ## Duelos e efeitos — BRX-COMBAT-024 (25/12/2026)
 
 [Comparação, capturas e protocolo](engenharia/tarefas/BRX-COMBAT-024.md) e [324 lutas](engenharia/evidencias/BRX-COMBAT-024/rounds.csv). Margem média comparável de 52,4% para 31,6%. Na grade completa houve 92 vitórias com até 15% de vida restante. Guerreiro × Assassino ainda tem margem média de 36,4%. Corrigido o descarte dos efeitos do Assassino no Royale. Testes no aparelho AGUARDANDO_VALIDACAO.

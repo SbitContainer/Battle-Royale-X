@@ -1,0 +1,8 @@
+# BRX-RELEASE-025 — APK 24 em 25/12/2026
+
+O pedido inclui a publicação do [combate e efeitos](BRX-COMBAT-024.md) no canal de teste. Consumidores são o atualizador do jogo e o instalador Android. Sem instalação local, migração ou mudança do canal.
+
+- O commit 27deebec37c6898010943136d96cd699f09a7557 foi confirmado em origin/main e na tag android-lab-24. A árvore estava limpa no build. O inventário dos 1.190 caminhos de Assets, Packages e ProjectSettings bateu integralmente com o Git e os hashes locais.
+- Unity 6000.6.1f1 com alvo Android e PrototypeApkReleaseBuild.BuildVersionedApk, log Logs/release025-apk24.log. [Matriz aprovada](../../TEST_RESULTS_LAB_001.md) em Logs/element020-balance24.log com 482 testes ao vivo e 48 verificações visuais, sem falha. Saída 0 do build, zero erros, pacote com.sbitcontainer.battleroyalex.prototype, código 24, versão 0.9.24-lab, 57.456.229 bytes.
+- Dez testes offline do publicador aprovados. Tools/Release/Publish-GitHubApk.ps1 validou Builds/Releases/24 com o log aprovado e depois publicou com -Publish. Resultado PUBLISHED_VERIFIED. [Recibo, SHA-256 e certificado de teste](../releases/android-lab-24.json). Downloads públicos conferidos pelo publicador. Consulta anônima a releases/latest e ao catálogo confirmou pacote, nome, URLs, tamanho, hash, versão acima da 23 e assinatura igual à anterior.
+- Reabra com internet e confirme a atualização no jogo e no instalador Android. [Baixar APK 24](https://github.com/SbitContainer/Battle-Royale-X/releases/download/android-lab-24/BattleRoyaleX-24.apk). Instalação, revisão independente e teste no celular NÃO EXECUTADOS. Toque, desempenho e equilíbrio em partidas humanas AGUARDANDO_VALIDACAO. Em caso de regressão, preservar dados e liberar correção com código maior.

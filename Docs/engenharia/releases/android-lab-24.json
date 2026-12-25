@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "status": "PUBLISHED_VERIFIED",
+  "publishedAtUtc": "2026-12-25T22:36:26.4431922Z",
+  "releaseUrl": "https://github.com/SbitContainer/Battle-Royale-X/releases/tag/android-lab-24",
+  "apkUrl": "https://github.com/SbitContainer/Battle-Royale-X/releases/download/android-lab-24/BattleRoyaleX-24.apk",
+  "catalogUrl": "https://github.com/SbitContainer/Battle-Royale-X/releases/download/android-lab-24/brx-update.json",
+  "apkSha256": "11c46569ca2c3160e6aaf9636d535ceb057a0cd39fb195c6ad20f21fa57f87ea",
+  "versionCode": 24,
+  "certificateSha256": "9cb3ed07529afefbd8f304a78fe349484ccf445357d7f777ca530a493598dc17",
+  "deviceValidation": "NOT_EXECUTED"
+}
